@@ -1,211 +1,239 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اختصارات لغة البرمجة + Terminal | إبراهيم أمين العساسي</title>
-    <style>
-        :root {
-            --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-            --border: #cbd5e1; --accent: #0284c7; --term-bg: #0f172a; --term-text: #4ade80;
-        }
-        body.dark {
-            --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
-            --border: #334155; --accent: #38bdf8; --term-bg: #020617;
-        }
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 0; }
-        nav {
-            background: var(--card); border-bottom: 1px solid var(--border);
-            padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;
-            position: sticky; top: 0; z-index: 10;
-        }
-        .nav-actions { display: flex; gap: 10px; align-items: center; }
-        .btn-nav {
-            background: var(--bg); color: var(--text); border: 1px solid var(--border);
-            padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer;
-        }
-        .container { max-width: 960px; margin: 18px auto; padding: 0 15px; }
-        
-        .section-title {
-            font-size: 14px; font-weight: bold; color: var(--muted);
-            margin: 12px 0 8px; display: flex; justify-content: space-between;
-        }
-        .grid {
-            display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; direction: ltr;
-        }
-        .sym {
-            background: var(--card); color: var(--accent); border: 1px solid var(--border);
-            border-radius: 8px; padding: 9px 12px; font-size: 14px; font-family: monospace;
-            font-weight: bold; cursor: pointer; transition: 0.12s;
-        }
-        .sym.func { color: var(--text); background: var(--card); border-color: var(--border); }
-        .sym:hover { border-color: var(--accent); }
-        .sym:active { background: var(--accent); color: #ffffff; transform: scale(0.96); }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>اختصارات لغة البرمجة</title>
+  <style>
+    :root {
+      --bg-dark: #0f131a;
+      --panel-bg: #171d27;
+      --key-bg: #1e2532;
+      --key-hover: #293344;
+      --key-border: #2e384a;
+      --text-main: #f0f4f8;
+      --text-ar: #38bdf8;
+      --text-code: #94a3b8;
+      --accent-js: #eab308;
+      --accent-py: #3b82f6;
+      --accent-ard: #14b8a6;
+      --accent-bms: #f97316;
+      --accent-web: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+    body { background-color: var(--bg-dark); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; overflow-y: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: var(--panel-bg); border-bottom: 1px solid var(--key-border); gap: 6px; }
+    .logo { font-weight: 800; font-size: 13.5px; }
+    .logo span { color: var(--text-code); font-weight: 400; font-size: 10.5px; display: block; }
+    .status-badge { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+    
+    .workspace-container { display: flex; flex-direction: column; padding: 8px 10px 4px; }
+    .workspace-header { display: flex; justify-content: space-between; align-items: center; background: #1c2330; padding: 5px 8px; border-radius: 8px 8px 0 0; border: 1px solid var(--key-border); border-bottom: none; flex-wrap: wrap; gap: 4px; }
+    .workspace-title { font-size: 10px; font-weight: 700; color: var(--text-code); }
+    .workspace-actions button { background: var(--key-bg); color: var(--text-main); border: 1px solid var(--key-border); padding: 4px 7px; border-radius: 5px; font-size: 10.5px; cursor: pointer; margin-left: 2px; }
+    .workspace-actions button:hover { background: var(--key-hover); }
+    .workspace-actions button.copy-success { background: #10b981; color: #fff; border-color: #10b981; }
+    textarea#codeEditor { width: 100%; height: 115px; background-color: #121721; color: #e2e8f0; border: 1px solid var(--key-border); border-radius: 0 0 8px 8px; padding: 8px; font-family: 'Consolas', monospace; font-size: 13.5px; line-height: 1.4; resize: vertical; outline: none; user-select: text; }
 
-        .workspace {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 14px; padding: 16px; margin-top: 10px;
-        }
-        textarea {
-            width: 100%; height: 140px; background: var(--term-bg); color: #e2e8f0;
-            border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-            font-family: monospace; font-size: 15px; direction: ltr; text-align: left; resize: vertical;
-        }
-        .toolbar { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-        .btn {
-            padding: 10px 18px; border: none; border-radius: 8px; font-weight: bold;
-            cursor: pointer; font-size: 14px;
-        }
-        .btn-run { background: #16a34a; color: #ffffff; }
-        .btn-copy { background: var(--accent); color: #ffffff; }
-        .btn-clear { background: #dc2626; color: #ffffff; }
-        .terminal-header {
-            margin-top: 16px; font-size: 13px; color: var(--muted);
-            display: flex; justify-content: space-between; font-family: monospace; direction: ltr;
-        }
-        .terminal {
-            background: var(--term-bg); color: var(--term-text); font-family: monospace;
-            padding: 14px; border-radius: 10px; margin-top: 6px; min-height: 100px;
-            direction: ltr; text-align: left; white-space: pre-wrap; font-size: 14px; line-height: 1.5;
-        }
-    </style>
+    .lang-bar { display: flex; gap: 5px; padding: 6px 10px; overflow-x: auto; }
+    .lang-btn { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--key-border); background: var(--key-bg); color: var(--text-main); font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+    .lang-btn.active[data-lang="js"] { border-color: var(--accent-js); background: rgba(234, 179, 8, 0.15); color: #fde047; }
+    .lang-btn.active[data-lang="py"] { border-color: var(--accent-py); background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+    .lang-btn.active[data-lang="ard"] { border-color: var(--accent-ard); background: rgba(20, 184, 166, 0.15); color: #5eead4; }
+    .lang-btn.active[data-lang="bms"] { border-color: var(--accent-bms); background: rgba(249, 115, 22, 0.15); color: #fdba74; }
+    .lang-btn.active[data-lang="web"] { border-color: var(--accent-web); background: rgba(236, 72, 153, 0.15); color: #f9a8d4; }
+
+    .scrollable-keys { padding: 2px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .symbols-container { display: flex; flex-direction: column; gap: 4px; }
+    .symbol-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+    .sym-key { background: var(--panel-bg); border: 1px solid var(--key-border); border-radius: 6px; padding: 4px 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .sym-key:active { transform: scale(0.94); background: var(--key-hover); }
+    .sym-char { font-family: 'Consolas', monospace; font-size: 12px; font-weight: 700; color: #fff; }
+    .sym-ar { font-size: 8px; color: var(--text-ar); text-align: center; }
+
+    .macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+    @media (max-width: 600px) { .macro-grid { grid-template-columns: repeat(3, 1fr); } }
+    .macro-key { background: var(--key-bg); border: 1px solid var(--key-border); border-radius: 8px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; text-align: center; }
+    .macro-key:hover { background: var(--key-hover); border-color: #475569; }
+    .macro-key:active { transform: scale(0.95); }
+    .key-en { font-size: 11px; font-weight: 800; color: #ffffff; }
+    .key-ar { font-size: 9.5px; font-weight: 600; color: var(--text-ar); margin: 1px 0; }
+    .key-preview { font-family: 'Consolas', monospace; font-size: 8.5px; color: var(--text-code); max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    footer { text-align: center; font-size: 9.5px; color: var(--text-code); padding: 8px; background: var(--panel-bg); border-top: 1px solid var(--key-border); margin-top: auto; }
+  </style>
 </head>
 <body>
 
-<nav>
-    <strong>💻 اختصارات البرمجة والطرفية</strong>
-    <div class="nav-actions">
-        <button type="button" class="btn-nav" onclick="toggleTheme()">🌙</button>
-        <a href="../index.html" class="btn-nav">🏠 العودة للمتجر</a>
+  <header>
+    <div class="logo">اختصارات لغة البرمجة <span>المالك والمطور: إبراهيم أمين العساسي</span></div>
+    <div class="status-badge">● إبراهيم أمين العساسي</div>
+  </header>
+
+  <div class="workspace-container">
+    <div class="workspace-header">
+      <div class="workspace-title">CODE WORKSPACE</div>
+      <div class="workspace-actions">
+        <button onclick="insertText('\t', 0)">⇥ مسافة</button>
+        <button onclick="insertNewLine()">↵ سطر</button>
+        <button onclick="backspace()">⌫ مسح</button>
+        <button id="copyBtn" onclick="copyCode()">📋 Copy</button>
+        <button onclick="clearCode()">🗑️ Clear</button>
+      </div>
     </div>
-</nav>
+    <textarea id="codeEditor" inputmode="none" spellcheck="false" placeholder="// اختر اللغة واضغط على الأزرار لبناء الكود..."></textarea>
+  </div>
+  <div class="lang-bar">
+    <button class="lang-btn active" data-lang="js" onclick="setLanguage('js')">JavaScript</button>
+    <button class="lang-btn" data-lang="py" onclick="setLanguage('py')">Python</button>
+    <button class="lang-btn" data-lang="ard" onclick="setLanguage('ard')">Arduino C++</button>
+    <button class="lang-btn" data-lang="bms" onclick="setLanguage('bms')">BMS / PLC</button>
+    <button class="lang-btn" data-lang="web" onclick="setLanguage('web')">HTML / CSS</button>
+  </div>
 
-<div class="container">
-    <div class="section-title"><span>1. الرموز والعلامات الأساسية (18 زراً)</span></div>
-    <div class="grid" id="basicGrid"></div>
-
-    <div class="section-title"><span>2. باقة الدوال والطباعة والأوامر البرمجية (24 زراً)</span></div>
-    <div class="grid" id="functionsGrid"></div>
-
-    <div class="workspace">
-        <textarea id="codeInput" placeholder="// Write JavaScript code or math here...&#10;console.log('Welcome to Alassasi Store!');"></textarea>
-        
-        <div class="toolbar">
-            <button type="button" class="btn btn-run" onclick="runCode()">▶ تشغيل الكود</button>
-            <button type="button" class="btn btn-copy" onclick="copyCode()" id="copyBtn">📋 نسخ الكود</button>
-            <button type="button" class="btn btn-clear" onclick="clearAll()">🗑️ مسح الكل</button>
-        </div>
-
-        <div class="terminal-header">
-            <span>&gt;_ TERMINAL OUTPUT</span>
-            <span>JS Engine Ready</span>
-        </div>
-        <div class="terminal" id="terminalOutput">$ Ready... Click "تشغيل الكود" to run.</div>
+  <div class="scrollable-keys">
+    <div class="symbols-container">
+      <div class="symbol-row">
+        <div class="sym-key" onclick="insertText(' + ', 0)"><span class="sym-char">+</span><span class="sym-ar">جمع</span></div>
+        <div class="sym-key" onclick="insertText(' - ', 0)"><span class="sym-char">-</span><span class="sym-ar">طرح</span></div>
+        <div class="sym-key" onclick="insertText(' * ', 0)"><span class="sym-char">*</span><span class="sym-ar">ضرب</span></div>
+        <div class="sym-key" onclick="insertText(' / ', 0)"><span class="sym-char">/</span><span class="sym-ar">قسمة</span></div>
+        <div class="sym-key" onclick="insertText(' && ', 0)"><span class="sym-char">&&</span><span class="sym-ar">و AND</span></div>
+        <div class="sym-key" onclick="insertText(' || ', 0)"><span class="sym-char">||</span><span class="sym-ar">أو OR</span></div>
+        <div class="sym-key" onclick="insertText('!', 0)"><span class="sym-char">!</span><span class="sym-ar">نفي</span></div>
+        <div class="sym-key" onclick="insertText('?', 0)"><span class="sym-char">?</span><span class="sym-ar">استفهام</span></div>
+      </div>
+      <div class="symbol-row">
+        <div class="sym-key" onclick="insertText(' = ', 0)"><span class="sym-char">=</span><span class="sym-ar">تعيين</span></div>
+        <div class="sym-key" onclick="insertText(' == ', 0)"><span class="sym-char">==</span><span class="sym-ar">يساوي</span></div>
+        <div class="sym-key" onclick="insertText(' != ', 0)"><span class="sym-char">!=</span><span class="sym-ar">لا يساوي</span></div>
+        <div class="sym-key" onclick="insertText(' < ', 0)"><span class="sym-char">&lt;</span><span class="sym-ar">أصغر من</span></div>
+        <div class="sym-key" onclick="insertText(' > ', 0)"><span class="sym-char">&gt;</span><span class="sym-ar">أكبر من</span></div>
+        <div class="sym-key" onclick="insertText(' <= ', 0)"><span class="sym-char">&lt;=</span><span class="sym-ar">أصغر/يساوي</span></div>
+        <div class="sym-key" onclick="insertText(' >= ', 0)"><span class="sym-char">&gt;=</span><span class="sym-ar">أكبر/يساوي</span></div>
+        <div class="sym-key" onclick="insertText('_', 0)"><span class="sym-char">_</span><span class="sym-ar">شرطة سفلية</span></div>
+      </div>
+      <div class="symbol-row">
+        <div class="sym-key" onclick="insertText('()', -1)"><span class="sym-char">()</span><span class="sym-ar">قوسين</span></div>
+        <div class="sym-key" onclick="insertText('(&quot;&quot;)', -2)"><span class="sym-char">("")</span><span class="sym-ar">قوس وتنصيص</span></div>
+        <div class="sym-key" onclick="insertText('&quot;&quot;', -1)"><span class="sym-char">""</span><span class="sym-ar">تنصيص</span></div>
+        <div class="sym-key" onclick="insertText('\'\'', -1)"><span class="sym-char">''</span><span class="sym-ar">تنصيص مفرد</span></div>
+        <div class="sym-key" onclick="insertText('{}', -1)"><span class="sym-char">{}</span><span class="sym-ar">مجموعة</span></div>
+        <div class="sym-key" onclick="insertText('[]', -1)"><span class="sym-char">[]</span><span class="sym-ar">مصفوفة</span></div>
+        <div class="sym-key" onclick="insertText(', ', 0)"><span class="sym-char">,</span><span class="sym-ar">فاصلة</span></div>
+        <div class="sym-key" onclick="insertText(';', 0)"><span class="sym-char">;</span><span class="sym-ar">منقوطة</span></div>
+      </div>
     </div>
-</div>
 
-<script>
-    const basicSymbols = [
-        '{ }', '[ ]', '( )', '< >', ';', ':', '""', "''", '` `',
-        '/', '\\', '|', '&', '$', '#', '@', '_', '=>'
+    <div class="macro-grid" id="macroGrid"></div>
+  </div>
+
+  <footer id="footerStatus">المالك والمطور: إبراهيم أمين العساسي</footer>
+
+  <script>
+    let currentLang = 'js';
+
+    const keysData = [
+      { en: 'PRINT', ar: 'طباعة', js: { code: 'console.log("");', offset: -3 }, py: { code: 'print("")', offset: -2 }, ard: { code: 'Serial.println("");', offset: -3 }, bms: { code: '// Log: ', offset: 0 }, web: { code: '<p></p>', offset: -4 } },
+      { en: 'VAR', ar: 'متغير', js: { code: 'let x = ;', offset: -1 }, py: { code: 'x = ', offset: 0 }, ard: { code: 'int x = ;', offset: -1 }, bms: { code: 'VAR x : INT; END_VAR', offset: -13 }, web: { code: '<div class=""></div>', offset: -8 } },
+      { en: 'CONST', ar: 'ثابت', js: { code: 'const MAX = ;', offset: -1 }, py: { code: 'MAX_VAL = ', offset: 0 }, ard: { code: 'const int PIN = ;', offset: -1 }, bms: { code: 'VAR CONSTANT c : INT := 10; END_VAR', offset: -9 }, web: { code: '--main-color: #;', offset: -1 } },
+      { en: 'COMMENT', ar: 'تعليق', js: { code: '// ', offset: 0 }, py: { code: '# ', offset: 0 }, ard: { code: '// ', offset: 0 }, bms: { code: '(*  *)', offset: -3 }, web: { code: '<!--  -->', offset: -4 } },
+
+      { en: 'IF', ar: 'إذا (شرط)', js: { code: 'if () {\n  \n}', offset: -7 }, py: { code: 'if :\n    ', offset: -6 }, ard: { code: 'if () {\n  \n}', offset: -7 }, bms: { code: 'IF  THEN\n  \nEND_IF;', offset: -14 }, web: { code: '@media (max-width: 768px) {}', offset: -1 } },
+      { en: 'ELSE IF', ar: 'وإلا إذا', js: { code: 'else if () {\n  \n}', offset: -7 }, py: { code: 'elif :\n    ', offset: -6 }, ard: { code: 'else if () {\n  \n}', offset: -7 }, bms: { code: 'ELSIF  THEN\n  ', offset: -8 }, web: { code: ':hover {}', offset: -1 } },
+      { en: 'ELSE', ar: 'وإلا', js: { code: 'else {\n  \n}', offset: -2 }, py: { code: 'else:\n    ', offset: 0 }, ard: { code: 'else {\n  \n}', offset: -2 }, bms: { code: 'ELSE\n  ', offset: 0 }, web: { code: ':not() {}', offset: -4 } },
+      { en: 'SWITCH', ar: 'اختيار متعدد', js: { code: 'switch () {\n  case 1:\n    break;\n}', offset: -27 }, py: { code: 'match :\n    case 1:\n        ', offset: -26 }, ard: { code: 'switch () {\n  case 1:\n    break;\n}', offset: -27 }, bms: { code: 'CASE  OF\n  1: ;\nEND_CASE;', offset: -20 }, web: { code: '<select>\n  <option></option>\n</select>', offset: -18 } },
+
+      { en: 'FOR LOOP', ar: 'تكرار محدد', js: { code: 'for (let i = 0; i < 10; i++) {\n  \n}', offset: -3 }, py: { code: 'for i in range(10):\n    ', offset: 0 }, ard: { code: 'for (int i = 0; i < 10; i++) {\n  \n}', offset: -3 }, bms: { code: 'FOR i := 1 TO 10 DO\n  \nEND_FOR;', offset: -10 }, web: { code: '<ul>\n  <li></li>\n</ul>', offset: -11 } },
+      { en: 'WHILE', ar: 'تكرار شرطي', js: { code: 'while () {\n  \n}', offset: -7 }, py: { code: 'while :\n    ', offset: -6 }, ard: { code: 'while () {\n  \n}', offset: -7 }, bms: { code: 'WHILE  DO\n  \nEND_WHILE;', offset: -15 }, web: { code: 'animation: spin 1s infinite;', offset: 0 } },
+      { en: 'FUNC', ar: 'دالة', js: { code: 'function myFunc() {\n  \n}', offset: -2 }, py: { code: 'def my_func():\n    ', offset: 0 }, ard: { code: 'void myFunc() {\n  \n}', offset: -2 }, bms: { code: 'FUNCTION Check : BOOL\n  \nEND_FUNCTION', offset: -13 }, web: { code: '<style>\n  \n</style>', offset: -10 } },
+      { en: 'RETURN', ar: 'إرجاع قيمة', js: { code: 'return ;', offset: -1 }, py: { code: 'return ', offset: 0 }, ard: { code: 'return ;', offset: -1 }, bms: { code: 'Check := TRUE;', offset: -1 }, web: { code: '<span></span>', offset: -7 } },
+
+      { en: 'ARRAY', ar: 'مصفوفة', js: { code: 'const arr = [];', offset: -2 }, py: { code: 'items = []', offset: -1 }, ard: { code: 'int arr[] = {};', offset: -2 }, bms: { code: 'ARRAY[1..10] OF BOOL', offset: 0 }, web: { code: 'display: grid;\ngrid-template-columns: repeat(2, 1fr);', offset: 0 } },
+      { en: 'OBJECT', ar: 'كائن / قاموس', js: { code: 'const obj = { key: "val" };', offset: -2 }, py: { code: 'data = {"key": "val"}', offset: -1 }, ard: { code: 'struct Data {\n  int id;\n};', offset: -2 }, bms: { code: 'TYPE Point : STRUCT\n  Val : REAL;\nEND_STRUCT END_TYPE', offset: -20 }, web: { code: '<form>\n  \n</form>', offset: -9 } },
+      { en: 'IMPORT', ar: 'استدعاء مكتبة', js: { code: 'import  from "";', offset: -9 }, py: { code: 'import ', offset: 0 }, ard: { code: '#include <.h>', offset: -3 }, bms: { code: 'USING Modbus_Lib;', offset: -1 }, web: { code: '<link rel="stylesheet" href="">', offset: -2 } },
+      { en: 'TRY/CATCH', ar: 'معالجة خطأ', js: { code: 'try {\n  \n} catch (err) {\n  \n}', offset: -19 }, py: { code: 'try:\n    \nexcept Exception as e:\n    ', offset: -27 }, ard: { code: 'if (!sensor.begin()) {\n  while (1);\n}', offset: 0 }, bms: { code: 'IF Fault_Alarm THEN\n  Reset := FALSE;\nEND_IF;', offset: 0 }, web: { code: '<!DOCTYPE html>\n<html>\n<body>\n  \n</body>\n</html>', offset: -16 } },
+
+      { en: 'SETUP', ar: 'تهيئة', js: { code: 'window.onload = () => {\n  \n};', offset: -3 }, py: { code: 'def main():\n    ', offset: 0 }, ard: { code: 'void setup() {\n  Serial.begin(115200);\n}', offset: -2 }, bms: { code: 'PROGRAM Main\nVAR\n  \nEND_VAR', offset: -8 }, web: { code: '<head>\n  \n</head>', offset: -9 } },
+      { en: 'MAIN', ar: 'تشغيل مستمر', js: { code: 'setInterval(() => {\n  \n}, 1000);', offset: -9 }, py: { code: 'if __name__ == "__main__":\n    main()', offset: 0 }, ard: { code: 'void loop() {\n  \n}', offset: -2 }, bms: { code: 'BEGIN\n  \nEND_PROGRAM', offset: -12 }, web: { code: '<body>\n  \n</body>', offset: -9 } },
+      { en: 'READ', ar: 'قراءة إشارة', js: { code: 'prompt("")', offset: -2 }, py: { code: 'input("")', offset: -2 }, ard: { code: 'digitalRead();', offset: -2 }, bms: { code: 'AI_Temp := Input_1;', offset: -1 }, web: { code: '<input type="text" placeholder="">', offset: -2 } },
+      { en: 'WRITE', ar: 'إخراج / تحكم', js: { code: 'document.write("");', offset: -3 }, py: { code: 'f"{}"', offset: -2 }, ard: { code: 'digitalWrite(, HIGH);', offset: -8 }, bms: { code: 'DO_Relay := TRUE;', offset: -1 }, web: { code: '<button onclick=""></button>', offset: -9 } },
+      { en: 'PIN/POINT', ar: 'تعريف منفذ', js: { code: 'document.getElementById("")', offset: -2 }, py: { code: 'len()', offset: -1 }, ard: { code: 'pinMode(, OUTPUT);', offset: -10 }, bms: { code: 'AT %IX0.0 : BOOL;', offset: -1 }, web: { code: 'id=""', offset: -1 } },
+      { en: 'ANALOG', ar: 'قيمة تماثلية', js: { code: 'Math.round()', offset: -1 }, py: { code: 'int(input(""))', offset: -3 }, ard: { code: 'analogRead(A0);', offset: -2 }, bms: { code: 'AO_Valve := 50.0;', offset: -1 }, web: { code: 'width: 100%;', offset: -1 } },
+      { en: 'DELAY', ar: 'تأخير زمني', js: { code: 'setTimeout(() => {\n  \n}, 1000);', offset: -9 }, py: { code: 'time.sleep(1)', offset: -1 }, ard: { code: 'delay(1000);', offset: -2 }, bms: { code: 'TON_1(IN:=TRUE, PT:=T#5S);', offset: -3 }, web: { code: 'transition: 0.3s ease;', offset: 0 } },
+      { en: 'END', ar: 'نهاية سطر', js: { code: ';\n', offset: 0 }, py: { code: '\n', offset: 0 }, ard: { code: ';\n', offset: 0 }, bms: { code: ';\n', offset: 0 }, web: { code: '<br>\n', offset: 0 } }
     ];
 
-    const functionButtons = [
-        { label: 'console.log()', code: 'console.log()' },
-        { label: 'print()', code: 'print()' },
-        { label: 'alert()', code: 'alert()' },
-        { label: 'function()', code: 'function name() {\n  \n}' },
-        { label: 'def ():', code: 'def name():\n    ' },
-        { label: 'return', code: 'return ' },
-        { label: 'if () {}', code: 'if () {\n  \n}' },
-        { label: 'else {}', code: 'else {\n  \n}' },
-        { label: 'else if ()', code: 'else if () {\n  \n}' },
-        { label: 'switch ()', code: 'switch () {\n  case :\n    break;\n}' },
-        { label: 'for () {}', code: 'for (let i = 0; i < 5; i++) {\n  \n}' },
-        { label: 'while () {}', code: 'while () {\n  \n}' },
-        { label: 'try / catch', code: 'try {\n  \n} catch (err) {\n  \n}' },
-        { label: 'const', code: 'const ' },
-        { label: 'let', code: 'let ' },
-        { label: 'var', code: 'var ' },
-        { label: 'class {}', code: 'class Name {\n  \n}' },
-        { label: 'import', code: 'import ' },
-        { label: '===', code: ' === ' },
-        { label: '!==', code: ' !== ' },
-        { label: '&&', code: ' && ' },
-        { label: '||', code: ' || ' },
-        { label: 'Math.random()', code: 'Math.random()' },
-        { label: 'JSON.stringify()', code: 'JSON.stringify()' }
-    ];
+    const langNames = { js: 'JavaScript', py: 'Python', ard: 'Arduino C++', bms: 'BMS / PLC (ST)', web: 'HTML / CSS' };
 
-    function insertAtCursor(text) {
-        const box = document.getElementById('codeInput');
-        const start = box.selectionStart;
-        const end = box.selectionEnd;
-        box.value = box.value.substring(0, start) + text + box.value.substring(end);
-        box.focus();
-        box.selectionStart = box.selectionEnd = start + text.length;
+    function renderGrid() {
+      const grid = document.getElementById('macroGrid');
+      grid.innerHTML = '';
+      keysData.forEach(item => {
+        const langObj = item[currentLang];
+        const btn = document.createElement('div');
+        btn.className = 'macro-key';
+        btn.onclick = () => insertText(langObj.code, langObj.offset);
+        const cleanPreview = langObj.code.replace(/\n/g, ' ');
+        btn.innerHTML = `<div class="key-en">${item.en}</div><div class="key-ar">${item.ar}</div><div class="key-preview">${escapeHtml(cleanPreview)}</div>`;
+        grid.appendChild(btn);
+      });
+      document.getElementById('footerStatus').innerText = `المالك والمطور: إبراهيم أمين العساسي • الوضع: ${langNames[currentLang]} • 24 أمر + 24 رمز`;
     }
 
-    const basicGrid = document.getElementById('basicGrid');
-    basicSymbols.forEach(sym => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sym';
-        btn.textContent = sym;
-        btn.onclick = () => insertAtCursor(sym);
-        basicGrid.appendChild(btn);
-    });
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      renderGrid();
+    }
 
-    const funcGrid = document.getElementById('functionsGrid');
-    functionButtons.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sym func';
-        btn.textContent = item.label;
-        btn.onclick = () => insertAtCursor(item.code);
-        funcGrid.appendChild(btn);
-    });
+    function insertText(text, cursorOffset) {
+      const editor = document.getElementById('codeEditor');
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      editor.value = editor.value.substring(0, start) + text + editor.value.substring(end);
+      const newCursorPos = start + text.length + cursorOffset;
+      editor.focus();
+      editor.setSelectionRange(newCursorPos, newCursorPos);
+    }
 
-    function runCode() {
-        const code = document.getElementById('codeInput').value.trim();
-        const term = document.getElementById('terminalOutput');
-        if (!code) return;
-        term.style.color = '#4ade80';
-        term.textContent = '$ Executing...\n';
-        let logs = [];
-        const oldLog = console.log;
-        const print = (...args) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' '));
-        console.log = print;
-        try {
-            const res = eval(code);
-            if (logs.length > 0) term.textContent += logs.join('\n');
-            else if (res !== undefined) term.textContent += '=> ' + res;
-            else term.textContent += '✓ Executed successfully.';
-        } catch (e) {
-            term.style.color = '#f87171';
-            term.textContent += '❌ Error: ' + e.message;
-        }
-        console.log = oldLog;
+    function insertNewLine() { insertText('\n', 0); }
+
+    function backspace() {
+      const editor = document.getElementById('codeEditor');
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      if (start === end && start > 0) {
+        editor.value = editor.value.substring(0, start - 1) + editor.value.substring(end);
+        editor.setSelectionRange(start - 1, start - 1);
+      } else {
+        editor.value = editor.value.substring(0, start) + editor.value.substring(end);
+        editor.setSelectionRange(start, start);
+      }
+      editor.focus();
     }
 
     function copyCode() {
-        navigator.clipboard.writeText(document.getElementById('codeInput').value);
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = '✅ تم النسخ!';
-        setTimeout(() => btn.textContent = '📋 نسخ الكود', 1500);
+      const editor = document.getElementById('codeEditor');
+      editor.select();
+      navigator.clipboard.writeText(editor.value);
+      const btn = document.getElementById('copyBtn');
+      btn.innerText = '✓ تم النسخ!';
+      btn.classList.add('copy-success');
+      setTimeout(() => { btn.innerText = '📋 Copy'; btn.classList.remove('copy-success'); }, 1500);
     }
 
-    function clearAll() {
-        document.getElementById('codeInput').value = '';
-        const term = document.getElementById('terminalOutput');
-        term.style.color = '#4ade80';
-        term.textContent = '$ Ready...';
+    function clearCode() {
+      const editor = document.getElementById('codeEditor');
+      editor.value = '';
+      editor.focus();
     }
 
-    function toggleTheme() {
-        document.body.classList.toggle('dark');
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
-</script>
+
+    renderGrid();
+  </script>
 </body>
 </html>
