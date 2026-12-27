@@ -566,3 +566,135 @@
         var mainImg = document.createElement('img'); mainImg.src = item.images[0];
         viewer.appendChild(mainImg);
       } else {
+        var iconBox = document.createElement('div');
+        iconBox.style.cssText = 'font-size:64px; padding:25px;';
+        iconBox.textContent = item.icon || '📍';
+        viewer.appendChild(iconBox);
+      }
+
+      if (item.images && item.images.length > 0) {
+        item.images.forEach(function(imgUrl) {
+          var thumbImg = document.createElement('img');
+          thumbImg.src = imgUrl;
+          thumbImg.onclick = function() {
+            viewer.innerHTML = '';
+            var fullImg = document.createElement('img');
+            fullImg.src = imgUrl;
+            viewer.appendChild(fullImg);
+          };
+          gallery.appendChild(thumbImg);
+        });
+      }
+
+      document.getElementById('modalCallBtn').onclick = function() { openCall(item.phone); };
+      document.getElementById('modalWaBtn').onclick = function() { openWhatsApp(item.whatsapp, title); };
+      document.getElementById('modalGpsBtn').onclick = function() { openGoogleMapsGPS(item.lat, item.lng); };
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').style.display = 'none';
+      document.getElementById('modalMediaViewer').innerHTML = '';
+      adInterval = setInterval(nextAd, 6000);
+    }
+
+    function updateSubcatDropdown() {
+      var cat = document.getElementById('newAdCat').value;
+      var subSelect = document.getElementById('newAdSubcat');
+      subSelect.innerHTML = '';
+      var subs = (subCategoriesMap[cat] || ['عام']).filter(function(s) { return s !== 'الكل'; });
+      subs.forEach(function(s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        subSelect.appendChild(opt);
+      });
+    }
+
+    function openAddAdModal(forOwnerBoard) {
+      document.getElementById('isOwnerBoardAd').value = forOwnerBoard ? 'true' : 'false';
+      document.getElementById('addModalHeader').textContent = forOwnerBoard ? '👑 إضافة إعلان للوحة المالك العلوية' : '➕ أضف نشاطك في دليل أهل مطروح';
+      document.getElementById('catSelectGroup').style.display = forOwnerBoard ? 'none' : 'block';
+      document.getElementById('subcatSelectGroup').style.display = forOwnerBoard ? 'none' : 'block';
+      if (!forOwnerBoard) {
+        editingOwnerAdIndex = -1;
+        document.getElementById('newAdName').value = '';
+        document.getElementById('newAdDesc').value = '';
+        document.getElementById('newAdPhone').value = '';
+        document.getElementById('newAdWa').value = '';
+      }
+      document.getElementById('addAdModal').style.display = 'flex';
+    }
+
+    function closeAddAdModal() {
+      editingOwnerAdIndex = -1;
+      document.getElementById('addAdModal').style.display = 'none';
+    }
+
+    function captureAdGPS() {
+      var statusEl = document.getElementById('capturedCoordsText');
+      statusEl.textContent = '📡 جاري التقاط إحداثيات موقعك بالـ GPS...';
+      if (!navigator.geolocation) {
+        statusEl.textContent = '⚠️ المتصفح لا يدعم التقاط الموقع التلقائي.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          newAdCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          statusEl.textContent = '✅ تم حفظ الموقع بنجاح (' + newAdCoords.lat.toFixed(4) + ', ' + newAdCoords.lng.toFixed(4) + ')';
+        },
+        function() {
+          statusEl.textContent = '⚠️ تأكد من تفعيل GPS في الهاتف والمحاولة مرة أخرى.';
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+
+    function saveNewAd() {
+      var isOwnerAd = document.getElementById('isOwnerBoardAd').value === 'true';
+      var name = document.getElementById('newAdName').value.trim();
+      var catKey = document.getElementById('newAdCat').value;
+      var subCat = document.getElementById('newAdSubcat').value;
+      var desc = document.getElementById('newAdDesc').value.trim();
+      var phone = document.getElementById('newAdPhone').value.trim();
+      var wa = document.getElementById('newAdWa').value.trim() || phone;
+      var videoInput = document.getElementById('newAdVideoFile');
+      var imagesInput = document.getElementById('newAdImagesFile');
+
+      if (!name || !desc || !phone) {
+        alert('يرجى إدخال الاسم والوصف ورقم الهاتف');
+        return;
+      }
+
+      var videoUrl = (videoInput.files && videoInput.files.length > 0) ? URL.createObjectURL(videoInput.files.item(0)) : '';
+      var imagesArr = [];
+      if (imagesInput.files && imagesInput.files.length > 0) {
+        for (var i = 0; i < imagesInput.files.length; i++) {
+          imagesArr.push(URL.createObjectURL(imagesInput.files.item(i)));
+        }
+      }
+
+      if (isOwnerAd) {
+        var ownerObj = { id: 'ad_' + Date.now(), title: name, catLabel: 'إعلان مميز • لوحة المطور', desc: desc, phone: phone, whatsapp: wa, lat: newAdCoords.lat, lng: newAdCoords.lng, icon: '👑', videoUrl: videoUrl, images: imagesArr };
+        if (editingOwnerAdIndex >= 0) {
+          if (!videoUrl) ownerObj.videoUrl = featuredAds[editingOwnerAdIndex].videoUrl;
+          if (imagesArr.length === 0) ownerObj.images = featuredAds[editingOwnerAdIndex].images;
+          featuredAds[editingOwnerAdIndex] = ownerObj;
+        } else {
+          featuredAds.unshift(ownerObj);
+        }
+        localStorage.setItem('matrouh_owner_ads_v13', JSON.stringify(featuredAds));
+        showAd(0);
+      } else {
+        var catNames = { beach: 'شواطئ', food: 'مطاعم', resorts: 'مصايف وشاليهات', realestate: 'عقارات وأراضي', shops: 'متاجر', health: 'صحة وصيدليات', crafts: 'صيانة وحرف', transport: 'مواصلات ونقل', friday: 'سوق الجمعة' };
+        allServices.unshift({ id: 'srv_' + Date.now(), name: name, catKey: catKey, subCat: subCat, catLabel: catNames[catKey] || 'خدمات', icon: '📍', desc: desc, phone: phone, whatsapp: wa, lat: newAdCoords.lat, lng: newAdCoords.lng, videoUrl: videoUrl, images: imagesArr });
+        localStorage.setItem('matrouh_services_v13', JSON.stringify(allServices));
+        renderServices();
+      }
+
+      closeAddAdModal();
+      alert('✅ تم الحفظ والنشر بنجاح!');
+    }
+  </script>
+</body>
+</html>
