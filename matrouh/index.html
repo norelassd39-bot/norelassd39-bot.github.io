@@ -247,15 +247,18 @@
         <select id="newAdSubcat"></select>
       </div>
       <div class="form-group">
-        <label>رفع فيديو من الجهاز (اختياري)</label>
-        <input type="file" id="newAdVideoFile" accept="video/*">
+        <label>فيديو الإعلان (من الجهاز أو رابط يوتيوب/مباشر)</label>
+        <input type="file" id="newAdVideoFile" accept="video/*" style="margin-bottom:5px;">
+        <input type="url" id="newAdVideoUrlInput" placeholder="أو الصق رابط فيديو (YouTube / رابط مباشر)...">
         <button type="button" id="btnRemoveVideo" onclick="askDeleteConfirm('mediaVideo', '', 'الفيديو المرفق')" style="display:none; margin-top:4px; background:#c0392b; color:#fff; border:none; padding:4px 10px; border-radius:8px; font-size:11px; cursor:pointer;">🗑️ مسح الفيديو الحالي</button>
       </div>
       <div class="form-group">
-        <label>رفع صور من الجهاز (يمكن اختيار أكثر من صورة)</label>
-        <input type="file" id="newAdImagesFile" accept="image/*" multiple>
+        <label>صور الإعلان (اختر من الجهاز أو الصق رابط صورة)</label>
+        <input type="file" id="newAdImagesFile" accept="image/*" multiple style="margin-bottom:5px;">
+        <input type="url" id="newAdImageUrlInput" placeholder="أو الصق رابط صورة مباشر (اختياري)...">
         <div id="editImagesPreview" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
       </div>
+
       <div class="form-group">
         <label>الوصف والتفاصيل والأسعار *</label>
         <textarea id="newAdDesc" rows="3" placeholder="اكتب تفاصيل الخدمة أو العرض والأسعار..."></textarea>
@@ -327,15 +330,15 @@
     };
 
     const subCategoriesMap = {
-      beach: ['الكل', 'شواطئ عامة', 'شواطئ خاصة', 'شواطئ غرب مطروح', 'شواطئ شرق مطروح'],
-      food: ['الكل', 'أسماك ومأكولات بحرية', 'مشويات وكباب', 'كشري وأكل شعبي', 'وجبات سريعة وبيتزا', 'كافيهات وحلويات'],
+      beach: ['الكل', 'شواطئ عامة', 'شواطئ خاصة', 'شواطئ الكريش', ' شواطئ رومل', ' شواطئ باب البحر'],
+      food: ['الكل', 'أسماك ومأكولات بحرية', 'مشويات وكباب', 'كشري وأكل شعبي', 'وجبات سريعة وبيتزا', 'كافيهات ', 'حلويات'],
       resorts: ['الكل', 'شاليهات إيجار يومي', 'قرى سياحية', 'فنادق', 'شقق مصيفية مفروشة'],
-      realestate: ['الكل', 'شقق تمليك', 'أراضي مسجلة', 'محلات تجارية', 'مكاتب عقارية'],
-      shops: ['الكل', 'سوبر ماركت', 'ملابس وأحذية', 'أجهزة كهربائية', 'موبايلات وإلكترونيات', 'عطارة ومنتجات بدوية'],
+      realestate: ['الكل', 'شقق ', 'أراضي ', 'محلات', ' عقارية'],
+      shops: ['الكل', 'سوبر ماركت', 'ملابس وأحذية', 'أجهزة كهربائية', 'موبايلات وإلكترونيات', 'عطارة', 'منتجات بدوية'],
       health: ['الكل', 'مستشفيات', 'صيدليات', 'عيادات تخصصية', 'معامل تحاليل وأشعة'],
       crafts: ['الكل', 'كهربائي', 'سباك', 'فني تكييف وتبريد', 'نجار', 'نقاش', 'ميكانيكي سيارات'],
-      transport: ['الكل', 'ميكروباص خطوط داخلية', 'سيارات رحلات وسفر', 'نقل عفش وبضائع', 'تروسيكل وتوصيل'],
-      friday: ['الكل', 'أثاث ومستعمل', 'طيور ومواشي', 'مستلزمات منزلية', 'خردوات']
+      transport: ['الكل', 'ميكروباص ', 'سيارات رحلات', 'نقل ', 'تروسيكل '],
+      friday: ['الكل', 'أثاث ومستعمل', 'طيور ومواشي', 'مستلزمات منزلية', ' سوق السعي', ' خردوات']
     };
 
     const seedOwnerAds = [
@@ -417,18 +420,26 @@
       adInterval = setInterval(window.nextAd, 6000);
       syncCloudData();
     };
+    function openExternalAppUrl(url) {
+      try {
+        window.top.location.href = url;
+      } catch (e) {
+        window.location.href = url;
+      }
+    }
 
     window.contactAdminWA = function(text) {
       window.trackGoogleAd();
       const msg = encodeURIComponent(text);
-      window.open(['https:', '', 'wa.me', '201555801529?text=' + msg].join('/'), '_blank');
+      const waHost = ['api', 'whatsapp', 'com'].join('.');
+      openExternalAppUrl('https://' + waHost + '/send?phone=201555801529&text=' + msg);
     };
 
     window.openCall = function(phone) {
       window.trackGoogleAd();
       if (navigator.clipboard) navigator.clipboard.writeText(phone);
-      alert('📞 رقم الاتصال المباشر: ' + phone + '\n(تم نسخ الرقم تلقائياً)');
-      window.location.href = 'tel:' + phone;
+      alert('📞 رقم الهاتف: ' + phone + '\n(تم نسخ الرقم، اضغط موافق لفتح لوحة الاتصال)');
+      openExternalAppUrl('tel:' + phone);
     };
 
     window.openWhatsApp = function(waNum, title) {
@@ -436,12 +447,13 @@
       let clean = String(waNum).replace(/\D/g, '');
       if (clean.startsWith('01')) clean = '2' + clean;
       const msg = encodeURIComponent('مرحباً، أتواصل معك من تطبيق أهل مطروح بخصوص: ' + title);
-      window.open(['https:', '', 'wa.me', clean + '?text=' + msg].join('/'), '_blank');
-    };
-
+      const waHost = ['api', 'whatsapp', 'com'].join('.');
+      openExternalAppUrl('https://' + waHost + '/send?phone=' + clean + '&text=' + msg);
+   
     window.openGoogleMapsGPS = function(lat, lng) {
       window.trackGoogleAd();
-      window.open(['https:', '', ['www', 'google', 'com'].join('.'), 'maps?q=' + lat + ',' + lng].join('/'), '_blank');
+      const mapHost = ['www', 'google', 'com'].join('.');
+      openExternalAppUrl('https://' + mapHost + '/maps?q=' + lat + ',' + lng);
     };
 
     window.toggleOwnerMode = function() {
@@ -700,10 +712,24 @@
       const gallery = document.getElementById('modalGallery');
       viewer.innerHTML = ''; gallery.innerHTML = '';
 
-      if (item.videoUrl) {
-        const vid = document.createElement('video'); vid.src = item.videoUrl; vid.controls = true; vid.autoplay = true; vid.playsInline = true;
+       if (item.videoUrl) {
+      const ytMatch = item.videoUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        const ifr = document.createElement('iframe');
+ifr.src = `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+
+        ifr.style.cssText = 'width:100%; height:100%; border:none;';
+        ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        ifr.allowFullscreen = true;
+        viewer.appendChild(ifr);
+      } else {
+        const vid = document.createElement('video');
+        vid.src = item.videoUrl;
+        vid.controls = true;
+        vid.playsInline = true;
         viewer.appendChild(vid);
-      } else if (item.images && item.images.length > 0) {
+      }
+    } else if (item.images && item.images.length > 0) {
         const mainImg = document.createElement('img'); mainImg.src = item.images[0];
         viewer.appendChild(mainImg);
       } else {
@@ -870,15 +896,40 @@
         { enableHighAccuracy: true }
       );
     };
-
+      
     function fileToBase64(file) {
       return new Promise((resolve) => {
+        if (!file.type.startsWith('image/')) {
+          if (file.size > 1500000) { alert('حجم الفيديو كبير جداً، يفضل وضع رابط يوتيوب أو رابط مباشر'); resolve(''); return; }
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => resolve('');
+          r.readAsDataURL(file);
+          return;
+        }
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 900;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = () => resolve('');
+          img.src = e.target.result;
+        };
         reader.onerror = () => resolve('');
         reader.readAsDataURL(file);
       });
     }
+  
 
     window.saveNewAd = async function() {
       const isOwnerAd = document.getElementById('isOwnerBoardAd').value === 'true';
@@ -900,18 +951,25 @@
       saveBtn.textContent = '⏳ جاري الحفظ والنشر...';
 
       try {
-        let finalVideoUrl = tempEditVideo;
-        if (videoInput.files && videoInput.files.length > 0) {
-          finalVideoUrl = URL.createObjectURL(videoInput.files[0]);
+               let finalVideoUrl = tempEditVideo;
+        const videoLinkVal = (document.getElementById('newAdVideoUrlInput')?.value || '').trim();
+        if (videoLinkVal) {
+          finalVideoUrl = videoLinkVal;
+        } else if (videoInput.files && videoInput.files.length > 0) {
+          const vB64 = await fileToBase64(videoInput.files[0]);
+          if (vB64) finalVideoUrl = vB64;
         }
 
         let finalImages = [...tempEditImages];
+        const imgLinkVal = (document.getElementById('newAdImageUrlInput')?.value || '').trim();
+        if (imgLinkVal) finalImages.push(imgLinkVal);
         if (imagesInput.files && imagesInput.files.length > 0) {
           for (let i = 0; i < imagesInput.files.length; i++) {
             const b64 = await fileToBase64(imagesInput.files[i]);
             if (b64) finalImages.push(b64);
           }
         }
+
         if (isOwnerAd) {
           const adId = (editingOwnerAdIndex >= 0) ? window.featuredAds[editingOwnerAdIndex].id : ('owner_ad_' + Date.now());
           const ownerObj = { id: adId, title: name, catLabel: 'إعلان مميز • لوحة المطور', desc: desc, phone: phone, whatsapp: wa, lat: newAdCoords.lat, lng: newAdCoords.lng, icon: '👑', videoUrl: finalVideoUrl, images: finalImages };
