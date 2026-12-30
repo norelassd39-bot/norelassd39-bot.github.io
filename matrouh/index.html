@@ -83,6 +83,10 @@
   <div class="header-top">
     <h1>🌴 أهل مطروح v13.1</h1>
     <button class="btn-gps" onclick="detectLocation()">📍 تحديث GPS</button>
+ <body>
+<div class="header">
+  <div class="header-top">
+    <h1>🌴 أهل مطروح v13.1</h1>
   </div>
   <p>دليل خدمات ومتاجر وشواطئ وعقارات مرسى مطروح</p>
   <div class="search-wrap">
@@ -91,7 +95,7 @@
   </div>
 </div>
 
-<div class="gps-bar" id="gpsStatus">📍 الموقع الافتراضي: وسط مرسى مطروح</div>
+<div class="gps-bar">📍 دليل خدمات وأنشطة مرسى مطروح</div>
 
 <div class="banner-box">
   <div class="banner-head">
@@ -149,25 +153,11 @@
     <div class="form-group">
       <label>القسم الداخلي / التخصص *</label>
       <select id="fSub"></select>
-    </div>
-    <div class="form-group" id="pinBoxGroup" style="display:none;background:#fef3c7;padding:8px;border-radius:10px;">
-      <label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="fPinned" style="width:auto;"> 📌 تثبيت هذا الإعلان في المقدمة (أولاً دائماً)
-      </label>
-    </div>
     <div class="form-group">
-      <label>فيديو الإعلان (رابط يوتيوب/مباشر أو اختر من الجهاز)</label>
-      <input type="text" id="fVideoUrl" placeholder="الصق رابط يوتيوب أو رابط فيديو مباشر" oninput="previewMediaUrl('video')">
-      <input type="file" id="fVideoFile" accept="video/*" style="margin-top:6px;" onchange="handleFileInstant(this, 'video')">
-      <div id="videoPreview" style="margin-top:6px;"></div>
+      <label>صور الإعلان (يمكنك اختيار صورة أو مجموعة صور معاً)</label>
+      <input type="file" id="fImageFile" accept="image/*" multiple onchange="handleMultiImages(this)">
+      <div id="imagePreview" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
     </div>
-    <div class="form-group">
-      <label>صورة الإعلان (اختر من الجهاز أو الصق رابط صورة)</label>
-      <input type="file" id="fImageFile" accept="image/*" onchange="handleFileInstant(this, 'image')">
-      <input type="text" id="fImageUrl" placeholder="أو الصق رابط صورة مباشر" style="margin-top:6px;" oninput="previewMediaUrl('image')">
-      <div id="imagePreview" style="margin-top:6px;"></div>
-    </div>
-  
     <div class="form-group">
       <label>الوصف والتفاصيل والأسعار *</label>
       <textarea id="fDesc" rows="3" placeholder="اكتب تفاصيل الخدمة والأسعار ومواعيد العمل..."></textarea>
@@ -181,24 +171,23 @@
       <input type="tel" id="fWhatsapp" placeholder="01xxxxxxxxx">
     </div>
     <div class="form-group">
+      <label>📍 المنطقة / الحي في مرسى مطروح</label>
+      <select id="fArea">
+        <option value="وسط البلد / شارع إسكندرية">وسط البلد / شارع إسكندرية</option>
+        <option value="الكورنيش وباب البحر">الكورنيش وباب البحر</option>
+        <option value="الهضبة وشاطئ الغرام">الهضبة وشاطئ الغرام</option>
+        <option value="شاطئ عجيبة وأم الرخم">شاطئ عجيبة وأم الرخم</option>
+        <option value="شاطئ الأبيض">شاطئ الأبيض</option>
+        <option value="علم الروم ومينا حشيش">علم الروم ومينا حشيش</option>
+        <option value="السواني والريفية">السواني والريفية</option>
+        <option value="الكيلو 4 والكيلو 7">الكيلو 4 والكيلو 7</option>
+      </select>
+    </div>
+    <div class="form-group">
       <label>رمز سري (PIN) لتعديل أو حذف إعلانك مستقبلاً *</label>
       <input type="password" id="fPin" maxlength="6" placeholder="أدخل 4 أرقام تحفظها">
     </div>
-       <div class="form-group">
-      <label>📍 المنطقة / الحي في مرسى مطروح</label>
-      <select id="fArea" onchange="selectAreaCoords()">
-        <option value="31.3543,27.2373">وسط البلد / شارع إسكندرية</option>
-        <option value="31.3585,27.2350">الكورنيش وباب البحر</option>
-        <option value="31.3640,27.2180">الهضبة وشاطئ الغرام</option>
-        <option value="31.4150,27.0080">شاطئ عجيبة وأم الرخم</option>
-        <option value="31.3750,27.1450">شاطئ الأبيض</option>
-        <option value="31.3520,27.2850">علم الروم ومينا حشيش</option>
-        <option value="31.3450,27.2480">السواني والريفية</option>
-        <option value="31.3380,27.2650">الكيلو 4 والكيلو 7</option>
-      </select>
-      <button type="button" style="width:100%;padding:9px;margin-top:6px;background:#e0f2fe;color:var(--primary-dark);" onclick="captureFormGPS()">📡 أو التقط إحداثياتي بالـ GPS</button>
-      <div id="fGpsLabel" style="font-size:12px;color:var(--muted);margin-top:4px;text-align:center;">الموقع المحدد: وسط البلد / شارع إسكندرية</div>
-    </div>
+    <button id="saveItemBtn" style="width:100%;padding:12px;background:var(--success);color:#fff;font-size:15px;" onclick="saveItem()">✅ حفظ ونشر على السيرفر الآن</button>
 
     <button style="width:100%;padding:12px;background:var(--success);color:#fff;font-size:15px;" onclick="saveItem()">✅ حفظ ونشر على السيرفر الآن</button>
   </div>
@@ -398,32 +387,6 @@ function clearSearch() {
   renderList();
 }
 
-function getDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function detectLocation() {
-  const bar = document.getElementById("gpsStatus");
-  try {
-    if (!navigator.geolocation) { bar.textContent = "📍 الموقع الافتراضي: وسط مرسى مطروح"; return; }
-    bar.textContent = "📍 جاري تحديد موقعك...";
-    navigator.geolocation.getCurrentPosition(pos => {
-      userLat = pos.coords.latitude;
-      userLng = pos.coords.longitude;
-      bar.textContent = "📍 تم تحديد موقعك الحالي بنجاح";
-      renderList();
-    }, () => {
-      bar.textContent = "📍 تم اعتماد موقع وسط مرسى مطروح";
-    }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
-  } catch (e) {
-    bar.textContent = "📍 تم اعتماد موقع وسط مرسى مطروح";
-  }
-}
-
 function renderList() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
   let items = allItems.filter(it => {
@@ -483,32 +446,16 @@ function renderList() {
 
 
 
-function getYouTubeEmbed(url) {
-  if (!url) return "";
-  const reg = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-  const match = url.match(reg);
-  return match ? "https://youtube.com" + "/embed/" + match[1] : "";
-  
-}
-
 function openDetails(id) {
   const it = allItems.find(x => x.id === id);
   if (!it) return;
-  let videoHtml = "";
-  if (it.video) {
-    const yt = getYouTubeEmbed(it.video);
-    videoHtml = yt
-      ? `<iframe src="${yt}" allowfullscreen></iframe>`
-      : `<video src="${it.video}" controls playsinline></video>`;
-  }
+  const imgs = (it.images && it.images.length) ? it.images : (it.image ? [it.image] : []);
+  const imgsHtml = imgs.map(src => `<img src="${src}" alt="${it.name}">`).join("");
   const avg = it.ratingCount ? (it.ratingSum / it.ratingCount).toFixed(1) : "لم يقيّم بعد";
   document.getElementById("detailsContent").innerHTML = `
     <h3 style="margin-bottom:8px;">${it.name}</h3>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">التخصص: ${it.sub || "-"} | التقييم: ⭐ ${avg} (${it.ratingCount || 0})</div>
-    <div class="media-box">
-      ${videoHtml}
-      ${it.image ? `<img src="${it.image}" alt="${it.name}">` : ""}
-    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">القسم: ${it.sub || "-"} | 📍 ${it.area || "مرسى مطروح"} | ⭐ ${avg}</div>
+    <div class="media-box">${imgsHtml}</div>
     <p style="font-size:14px;line-height:1.6;margin-bottom:12px;white-space:pre-line;">${it.desc || ""}</p>
     <div style="background:#f8fafc;padding:10px;border-radius:12px;text-align:center;margin-bottom:12px;">
       <div style="font-size:13px;font-weight:600;">قيّم هذا النشاط بالنجوم:</div>
@@ -517,14 +464,12 @@ function openDetails(id) {
     <div class="card-btns" style="margin-bottom:10px;">
       <button class="btn-call" onclick="openCall('${it.phone}')">📞 اتصال مباشر</button>
       <button class="btn-wa" onclick="openWhatsApp('${it.whatsapp}', '${it.name}')">💬 واتساب</button>
-      <button class="btn-map" onclick="openMap(${it.lat || 31.3543}, ${it.lng || 27.2373})">📍 الاتجاهات GPS</button>
     </div>
-      <div style="display:flex;gap:6px;border-top:1px solid var(--border);padding-top:10px;flex-wrap:wrap;">
+    <div style="display:flex;gap:6px;border-top:1px solid var(--border);padding-top:10px;flex-wrap:wrap;">
       ${isDev ? `<button style="flex:1;padding:8px;background:#fef3c7;color:#92400e;font-size:12px;" onclick="togglePinItem('${it.id}')">${it.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت في المقدمة"}</button>` : ""}
       <button style="flex:1;padding:8px;background:#e2e8f0;font-size:12px;" onclick="editItemPrompt('${it.id}')">✏ تعديل الإعلان</button>
       <button style="flex:1;padding:8px;background:#fee2e2;color:var(--danger);font-size:12px;" onclick="deleteItemPrompt('${it.id}')">🗑 حذف الإعلان</button>
     </div>
-
   `;
   document.getElementById("detailsModal").classList.add("open");
 }
@@ -532,11 +477,9 @@ function openDetails(id) {
 async function rateItem(id, stars) {
   const it = allItems.find(x => x.id === id);
   if (!it) return;
-  const ratingSum = (it.ratingSum || 0) + stars;
-  const ratingCount = (it.ratingCount || 0) + 1;
   await fetch(`${DB_URL}/items/${id}.json`, {
     method: "PATCH",
-    body: JSON.stringify({ ratingSum, ratingCount })
+    body: JSON.stringify({ ratingSum: (it.ratingSum || 0) + stars, ratingCount: (it.ratingCount || 0) + 1 })
   });
   alert("شكراً لتقييمك!");
   closeModal("detailsModal");
@@ -544,87 +487,18 @@ async function rateItem(id, stars) {
 }
 
 function openCall(phone) {
-  const clean = (phone || "").replace(/\s+/g, "");
-  if (clean) window.top.location.href = `tel:${clean}`;
+  const clean = (phone || "").replace(/\D/g, "");
+  if (clean) window.top.location.href = "tel:" + clean;
 }
 
 function openWhatsApp(phone, title) {
   let clean = (phone || "").replace(/\D/g, "");
   if (clean.startsWith("0")) clean = "2" + clean;
-  const msg = encodeURIComponent(`مرحباً، أتواصل معك بخصوص إعلانك (${title}) على تطبيق أهل مطروح`);
-   if (clean) window.top.location.href = "https://wa.me" + "/" + clean + "?text=" + msg;
-
+  const msg = encodeURIComponent("مرحباً، أتواصل معكم بخصوص: " + title + " (من تطبيق أهل مطروح)");
+  if (clean) window.top.location.href = "https://wa.me" + "/" + clean + "?text=" + msg;
 }
 
-function openMap(lat, lng) {
-  window.top.location.href = "https://google.com" + "/maps?q=" + lat + "," + lng;
-
-}
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
-}
-
-
-
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-}
-let readyImage = "";
-let readyVideo = "";
-
-function selectAreaCoords() {
-  const sel = document.getElementById("fArea");
-  const [lat, lng] = sel.value.split(",").map(Number);
-  formLat = lat; formLng = lng;
-  document.getElementById("fGpsLabel").textContent = "✅ المنطقة: " + sel.options[sel.selectedIndex].text;
-}
-
-function previewMediaUrl(type) {
-  if (type === "image") {
-    const url = document.getElementById("fImageUrl").value.trim();
-    readyImage = url;
-    document.getElementById("imagePreview").innerHTML = url ? `<img src="${url}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;">` : "";
-  } else {
-    const url = document.getElementById("fVideoUrl").value.trim();
-    readyVideo = url;
-    const yt = getYouTubeEmbed(url);
-    document.getElementById("videoPreview").innerHTML = url ? (yt ? `<iframe src="${yt}" style="width:100%;height:150px;border:none;border-radius:8px;"></iframe>` : `<video src="${url}" controls style="width:100%;max-height:150px;border-radius:8px;"></video>`) : "";
-  }
-}
-
-async function handleFileInstant(input, type) {
-  const file = input.files[0];
-  if (!file) return;
-  if (type === "image") {
-    const box = document.getElementById("imagePreview");
-    box.innerHTML = `<div style="font-size:12px;color:var(--primary);">⏳ جاري تجهيز الصورة لحظياً...</div>`;
-    try {
-      readyImage = await compressImageLight(file);
-      box.innerHTML = `<img src="${readyImage}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;"><div style="font-size:11px;color:var(--success);">✅ الصورة جاهزة للنشر</div>`;
-    } catch (e) {
-      box.innerHTML = `<div style="font-size:12px;color:var(--danger);">⚠️ تعذر قراءة الصورة، جرب صورة أصغر أو رابطاً مباشراً</div>`;
-    }
-  } else {
-    const box = document.getElementById("videoPreview");
-    if (file.size > 3 * 1024 * 1024) {
-      alert("⚠️ حجم الفيديو كبير (" + (file.size / (1024*1024)).toFixed(1) + " ميجا). اختر فيديو أقل من 3 ميجا أو الصق رابط يوتيوب.");
-      input.value = "";
-      return;
-    }
-    box.innerHTML = `<div style="font-size:12px;color:var(--primary);">⏳ جاري تجهيز الفيديو لحظياً...</div>`;
-    try {
-      readyVideo = await fileToBase64(file);
-      box.innerHTML = `<video src="${readyVideo}" controls style="width:100%;max-height:150px;border-radius:8px;"></video><div style="font-size:11px;color:var(--success);">✅ الفيديو جاهز للنشر</div>`;
-    } catch (e) {
-      box.innerHTML = `<div style="font-size:12px;color:var(--danger);">⚠️ تعذر تجهيز الفيديو، جرب رابط يوتيوب</div>`;
-    }
-  }
-}
+let readyImages = [];
 
 function compressImageLight(file) {
   return new Promise((resolve, reject) => {
@@ -632,7 +506,7 @@ function compressImageLight(file) {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      const maxW = 550;
+      const maxW = 500;
       const scale = img.width > maxW ? maxW / img.width : 1;
       canvas.width = img.width * scale;
       canvas.height = img.height * scale;
@@ -645,80 +519,67 @@ function compressImageLight(file) {
   });
 }
 
+async function handleMultiImages(input) {
+  const files = Array.from(input.files || []).slice(0, 4);
+  if (!files.length) return;
+  const box = document.getElementById("imagePreview");
+  box.innerHTML = `<div style="font-size:12px;color:var(--primary);">⏳ جاري تجهيز ${files.length} صورة...</div>`;
+  readyImages = [];
+  for (const file of files) {
+    try {
+      const compressed = await compressImageLight(file);
+      readyImages.push(compressed);
+    } catch (e) {}
+  }
+  box.innerHTML = readyImages.map(src =>
+    `<img src="${src}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">`
+  ).join("") + (readyImages.length ? `<div style="width:100%;font-size:11px;color:var(--success);">✅ تم تجهيز ${readyImages.length} صورة بنجاح</div>` : "");
+}
+
 function openAddForm() {
   document.getElementById("editItemId").value = "";
   document.getElementById("formTitle").textContent = "➕ أضف نشاطك في دليل أهل مطروح";
-  ["fName","fVideoUrl","fVideoFile","fImageFile","fImageUrl","fDesc","fPhone","fWhatsapp","fPin"].forEach(id => {
-    document.getElementById(id).value = "";
+  ["fName","fImageFile","fDesc","fPhone","fWhatsapp","fPin"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
   });
-  readyImage = ""; readyVideo = "";
+  readyImages = [];
   document.getElementById("imagePreview").innerHTML = "";
-  document.getElementById("videoPreview").innerHTML = "";
   updateSubSelect();
   document.getElementById("fPinned").checked = false;
   document.getElementById("pinBoxGroup").style.display = isDev ? "block" : "none";
-  selectAreaCoords();
   document.getElementById("formModal").classList.add("open");
-}
-
-function captureFormGPS() {
-  const lbl = document.getElementById("fGpsLabel");
-  try {
-    if (!navigator.geolocation) { lbl.textContent = "⚠️ اختر المنطقة من القائمة أعلاه"; return; }
-    lbl.textContent = "⏳ جاري التقاط إحداثيات موقعك...";
-    navigator.geolocation.getCurrentPosition(pos => {
-      formLat = pos.coords.latitude;
-      formLng = pos.coords.longitude;
-      lbl.textContent = `✅ تم التقاط الموقع: ${formLat.toFixed(4)}, ${formLng.toFixed(4)}`;
-    }, () => {
-      lbl.textContent = "⚠️ تعذر GPS — اختر المنطقة من القائمة أعلاه";
-    }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
-  } catch (e) {
-    lbl.textContent = "⚠️ اختر المنطقة من القائمة أعلاه";
-  }
 }
 
 async function saveItem() {
   const name = document.getElementById("fName").value.trim();
   const category = document.getElementById("fCat").value;
-  const sub = document.getElementById("fSub").value;
+  const sub = document.getElementById("fSub").value || "عام";
+  const area = document.getElementById("fArea").value || "وسط البلد / شارع إسكندرية";
   const desc = document.getElementById("fDesc").value.trim();
   const phone = document.getElementById("fPhone").value.trim();
   const whatsapp = document.getElementById("fWhatsapp").value.trim();
   const pin = document.getElementById("fPin").value.trim();
 
-  if (!name || !sub || !desc || !phone || !whatsapp || !pin) {
-    alert("يرجى ملء جميع الخانات الأساسية المطلوبة (*)");
-    return;
-  }
-
-  const vidFile = document.getElementById("fVideoFile").files[0];
-  if (vidFile && vidFile.size > 3 * 1024 * 1024) {
-    alert("⚠️ حجم الفيديو المختار من الجهاز كبير (" + (vidFile.size / (1024*1024)).toFixed(1) + " ميجا) وقد يسبب بطئاً أو توقف التطبيق.\n\nيرجى اختيار فيديو خفيف (أقل من 3 ميجا) أو رفع الفيديو على يوتيوب ولصق رابطه في خانة الرابط.");
+  if (!name || !desc || !phone || !whatsapp || !pin) {
+    alert("يرجى ملء: الاسم، الوصف، رقم الاتصال، الواتساب، والرمز السري (*)");
     return;
   }
 
   const btn = document.getElementById("saveItemBtn");
   btn.disabled = true;
-  btn.textContent = "⏳ جاري ضغط وحفظ الإعلان على السيرفر...";
+  btn.textContent = "⏳ جاري الحفظ على السيرفر...";
 
   try {
-    let image = document.getElementById("fImageUrl").value.trim();
-    const imgFile = document.getElementById("fImageFile").files[0];
-    if (imgFile) image = await compressImage(imgFile);
-
-    let video = document.getElementById("fVideoUrl").value.trim();
-    if (vidFile) video = await fileToBase64(vidFile);
-
     const editId = document.getElementById("editItemId").value;
     const old = editId ? allItems.find(x => x.id === editId) : null;
+    const images = readyImages.length ? readyImages : (old && old.images ? old.images : (old && old.image ? [old.image] : []));
     const pinned = isDev ? document.getElementById("fPinned").checked : (old ? !!old.pinned : false);
 
     const payload = {
-      name, category, sub, desc, phone, whatsapp, pin, pinned,
-      image: image || (old ? old.image : ""),
-      video: video || (old ? old.video : ""),
-      lat: formLat, lng: formLng,
+      name, category, sub, area, desc, phone, whatsapp, pin, pinned,
+      images,
+      image: images[0] || "",
       ratingSum: old ? (old.ratingSum || 0) : 0,
       ratingCount: old ? (old.ratingCount || 0) : 0,
       createdAt: old ? old.createdAt : Date.now()
@@ -730,59 +591,11 @@ async function saveItem() {
     closeModal("formModal");
     loadAllData();
   } catch (err) {
-    alert("حدث خطأ أثناء الحفظ، تأكد من اتصال الإنترنت وحاول مرة أخرى.");
+    alert("حدث خطأ في الاتصال بالسيرفر، حاول مرة أخرى.");
   } finally {
     btn.disabled = false;
     btn.textContent = "✅ حفظ ونشر على السيرفر الآن";
   }
-}
-
-async function togglePinItem(id) {
-  const it = allItems.find(x => x.id === id);
-  if (!it) return;
-  await fetch(`${DB_URL}/items/${id}.json`, {
-    method: "PATCH",
-    body: JSON.stringify({ pinned: !it.pinned })
-  });
-  closeModal("detailsModal");
-  loadAllData();
-}
-
-
-function editItemPrompt(id) {
-  const it = allItems.find(x => x.id === id);
-  if (!it) return;
-  const code = prompt("أدخل الرمز السري (PIN) الخاص بهذا الإعلان أو رمز المطور:");
-  if (code !== it.pin && code !== DEV_PIN) { alert("الرمز السري غير صحيح!"); return; }
-  closeModal("detailsModal");
-  document.getElementById("editItemId").value = it.id;
-  document.getElementById("formTitle").textContent = "✏ تعديل بيانات النشاط";
-  document.getElementById("fName").value = it.name || "";
-  document.getElementById("fCat").value = it.category || "shops";
-   updateSubSelect(it.sub || "");
-  document.getElementById("fPinned").checked = !!it.pinned;
-  document.getElementById("pinBoxGroup").style.display = isDev ? "block" : "none";
-
-  document.getElementById("fDesc").value = it.desc || "";
-  document.getElementById("fPhone").value = it.phone || "";
-  document.getElementById("fWhatsapp").value = it.whatsapp || "";
-  document.getElementById("fPin").value = it.pin || "";
-  document.getElementById("fVideoUrl").value = (it.video && !it.video.startsWith("data:")) ? it.video : "";
-  document.getElementById("fImageUrl").value = (it.image && !it.image.startsWith("data:")) ? it.image : "";
-  formLat = it.lat || userLat; formLng = it.lng || userLng;
-  document.getElementById("formModal").classList.add("open");
-}
-
-async function deleteItemPrompt(id) {
-  const it = allItems.find(x => x.id === id);
-  if (!it) return;
-  const code = prompt("أدخل الرمز السري (PIN) للحذف النهائي:");
-  if (code !== it.pin && code !== DEV_PIN) { alert("الرمز السري غير صحيح!"); return; }
-  if (!confirm("هل أنت متأكد من حذف هذا الإعلان نهائياً؟")) return;
-  await fetch(`${DB_URL}/items/${id}.json`, { method: "DELETE" });
-  alert("تم الحذف بنجاح.");
-  closeModal("detailsModal");
-  loadAllData();
 }
 
 function devLogin() {
