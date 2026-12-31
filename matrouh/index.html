@@ -17,23 +17,18 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-main); color: var(--text-dark); padding-bottom: 85px; }
         .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-         .ad-board { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border: 1px solid rgba(217, 119, 6, 0.45); background: #ffffff; display: flex; align-items: stretch; min-height: 175px; }
+        .ad-board { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border: 1px solid rgba(217, 119, 6, 0.45); background: #ffffff; display: flex; align-items: stretch; }
         .lock-btn { position: absolute; top: 6px; left: 6px; z-index: 5; background: rgba(15, 23, 42, 0.75); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 50%; width: 24px; height: 24px; font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .ad-body { width: 45%; position: relative; background: #0f172a; flex-shrink: 0; }
+        .ad-body { width: 72%; position: relative; background: #0f172a; flex-shrink: 0; }
         .ad-content { width: 100%; height: 100%; }
         .ad-content img { width: 100%; height: 185px; object-fit: cover; display: block; cursor: pointer; }
-        .ad-content h4 { position: absolute; bottom: 0; right: 0; left: 0; margin: 0; padding: 12px 8px 5px; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 0.8rem; font-weight: 800; text-align: center; }
-        .btn-nav-ad { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.5); color: #fff; border: none; width: 22px; height: 22px; border-radius: 50%; font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
-        .btn-nav-prev { right: 4px; }
-        .btn-nav-next { left: 4px; }
-        .ad-footer { width: 55%; padding: 10px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #f8fafc; }
-        .btn-ad-wa, .btn-ad-details, .btn-book-ad { width: 100%; padding: 7px 6px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-align: center; border: none; }
-        .btn-ad-wa { background: var(--wa-green); color: white; }
-        .btn-ad-details { background: #e2e8f0; color: #0f172a; }
-        .btn-book-ad { background: #d97706; color: white; }
-
-
-
+        .ad-content h4 { position: absolute; bottom: 0; right: 0; left: 0; margin: 0; padding: 12px 8px 5px; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 0.85rem; font-weight: 800; text-align: center; }
+        .btn-nav-ad { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.5); color: #fff; border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+        .btn-nav-prev { right: 5px; }
+        .btn-nav-next { left: 5px; }
+        .ad-footer { width: 28%; padding: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
+        .btn-ad-wa { width: 100%; height: 100%; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+        
         .categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
         .cat-card { border-radius: 14px; padding: 10px 4px; text-align: center; color: white; cursor: pointer; transition: transform 0.15s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 86px; border: 3px solid transparent; }
         .cat-card:active { transform: scale(0.95); }
@@ -93,19 +88,16 @@
         <div class="ad-board">
                <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
 
-
-                      <div class="ad-body">
+            <div class="ad-body">
                 <button class="btn-nav-ad btn-nav-prev" onclick="prevBanner()" title="السابق">❮</button>
                 <div class="ad-content" id="adDisplay"><p style="color:#64748b; font-size:0.85rem;">جاري التحميل...</p></div>
                 <button class="btn-nav-ad btn-nav-next" onclick="nextBanner()" title="التالي">❯</button>
             </div>
             <div class="ad-footer">
-                <button class="btn-ad-wa" onclick="contactCurrentAd()">💬 تواصل</button>
-                <button class="btn-ad-details" onclick="showAdDetails()">📄 التفاصيل</button>
-                <button class="btn-book-ad" onclick="bookAdSpace()">📢 احجز مساحة</button>
+                <button class="btn-ad-wa" onclick="contactCurrentAd()">💬<span>تواصل</span></button>
             </div>
-
         </div>
+                  
         <div class="categories-grid">
             <div class="cat-card c-all active" onclick="selectCategory('الكل', this); secretAdminUnlock();
 "><div class="cat-icon">🏘️</div><div class="cat-name">الكل</div></div>
