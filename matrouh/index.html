@@ -245,7 +245,7 @@
             const statusEl = document.getElementById('serverStatus');
             try {
                 const [bRes, sRes] = await Promise.all([ fetch(`${DB_URL}/banners.json`), fetch(`${DB_URL}/services.json`) ]);
-                const [bRes, sRes] = await Promise.all([ fetch(`${DB_URL}/banners.json`), fetch(`${DB_URL}/services.json`) ]);
+            
                 if (!bRes.ok || !sRes.ok) throw new Error("خطأ في الاتصال");
                 const bData = await bRes.json();
                 const sData = await sRes.json();
