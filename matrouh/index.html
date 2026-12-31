@@ -21,16 +21,19 @@
         .ad-header { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 10px; }
         .ad-header-title { font-weight: 800; font-size: 0.95rem; color: #854d0e; }
         .lock-btn { background: #fef08a; border: 1px solid var(--gold); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
-        .ad-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 115px; background: white; border-radius: 14px; padding: 10px; border: 1px dashed #fde047; margin-bottom: 10px; }
-        .ad-side-actions { display: flex; flex-direction: column; gap: 8px; min-width: 115px; }
-        .btn-ad-wa { background: linear-gradient(135deg, #d97706, #b45309); color: white; border: none; padding: 7px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .btn-ad-details { background: #f8fafc; color: var(--text-dark); border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-        .ad-content { flex: 1; text-align: center; overflow: hidden; }
-        .ad-content img { width: 100%; height: 95px; object-fit: cover; border-radius: 10px; margin-bottom: 4px; cursor: pointer; }
-        .ad-content h4 { font-size: 0.9rem; font-weight: 800; color: var(--text-dark); }
-        .ad-footer { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .btn-nav-ad { background: #fef9c3; border: 1px solid #fde047; color: #854d0e; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .btn-book-ad { background: var(--wa-green); color: white; border: none; padding: 7px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer; flex: 1; max-width: 170px; }
+       
+               .ad-body { position: relative; width: 100%; margin-bottom: 10px; }
+        .ad-content { width: 100%; text-align: center; overflow: hidden; }
+        .ad-content img { width: 100%; height: 165px; object-fit: cover; border-radius: 12px; display: block; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+        .ad-content h4 { font-size: 1rem; font-weight: 800; color: var(--text-dark); margin: 8px 0 0; }
+        .btn-nav-ad { position: absolute; top: 82px; transform: translateY(-50%); background: rgba(15, 23, 42, 0.65); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); z-index: 2; }
+        .btn-nav-prev { right: 8px; }
+        .btn-nav-next { left: 8px; }
+        .ad-footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+        .btn-ad-wa { background: linear-gradient(135deg, #d97706, #b45309); color: white; border: none; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+        .btn-ad-details { background: #f8fafc; color: var(--text-dark); border: 1px solid #cbd5e1; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+        .btn-book-ad { background: var(--wa-green); color: white; border: none; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+
         .categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
         .cat-card { border-radius: 14px; padding: 10px 4px; text-align: center; color: white; cursor: pointer; transition: transform 0.15s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 86px; border: 3px solid transparent; }
         .cat-card:active { transform: scale(0.95); }
@@ -94,18 +97,17 @@
             <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
 </div>
 
-            <div class="ad-body">
-                <div class="ad-side-actions">
-                    <button class="btn-ad-wa" onclick="contactCurrentAd()">💬 تواصل</button>
-                    <button class="btn-ad-details" onclick="showAdDetails()">📄 التفاصيل والوصف</button>
-                </div>
+                      <div class="ad-body">
+                <button class="btn-nav-ad btn-nav-prev" onclick="prevBanner()" title="السابق">❮</button>
                 <div class="ad-content" id="adDisplay"><p style="color:#64748b; font-size:0.85rem;">جاري التحميل...</p></div>
+                <button class="btn-nav-ad btn-nav-next" onclick="nextBanner()" title="التالي">❯</button>
             </div>
             <div class="ad-footer">
-                <button class="btn-nav-ad" onclick="prevBanner()">❮ السابق</button>
-                <button class="btn-book-ad" onclick="bookAdSpace()">💬 احجز مساحة إعلانية</button>
-                <button class="btn-nav-ad" onclick="nextBanner()">التالي ❯</button>
+                <button class="btn-ad-wa" onclick="contactCurrentAd()">💬 تواصل</button>
+                <button class="btn-ad-details" onclick="showAdDetails()">📄 التفاصيل</button>
+                <button class="btn-book-ad" onclick="bookAdSpace()">📢 احجز مساحة</button>
             </div>
+
         </div>
         <div class="categories-grid">
             <div class="cat-card c-all active" onclick="selectCategory('الكل', this)"><div class="cat-icon">🏘️</div><div class="cat-name">الكل</div></div>
