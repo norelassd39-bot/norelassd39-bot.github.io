@@ -17,22 +17,20 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-main); color: var(--text-dark); padding-bottom: 85px; }
         .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-        .ad-board { background-color: var(--gold-bg); border: 2px solid var(--gold); border-radius: 20px; padding: 12px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.15); }
-        .ad-header { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .ad-header-title { font-weight: 800; font-size: 0.95rem; color: #854d0e; }
-        .lock-btn { background: #fef08a; border: 1px solid var(--gold); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
-       
-               .ad-body { position: relative; width: 100%; margin-bottom: 10px; }
-        .ad-content { width: 100%; text-align: center; overflow: hidden; }
-        .ad-content img { width: 100%; height: 165px; object-fit: cover; border-radius: 12px; display: block; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
-        .ad-content h4 { font-size: 1rem; font-weight: 800; color: var(--text-dark); margin: 8px 0 0; }
-        .btn-nav-ad { position: absolute; top: 82px; transform: translateY(-50%); background: rgba(15, 23, 42, 0.65); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); z-index: 2; }
-        .btn-nav-prev { right: 8px; }
-        .btn-nav-next { left: 8px; }
-        .ad-footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
-        .btn-ad-wa { background: linear-gradient(135deg, #d97706, #b45309); color: white; border: none; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
-        .btn-ad-details { background: #f8fafc; color: var(--text-dark); border: 1px solid #cbd5e1; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
-        .btn-book-ad { background: var(--wa-green); color: white; border: none; padding: 9px 4px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+            .ad-board { position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid var(--gold); background: #0f172a; }
+        .lock-btn { position: absolute; top: 8px; right: 8px; z-index: 5; background: rgba(15, 23, 42, 0.75); color: #fbbf24; border: 1px solid var(--gold); border-radius: 50%; width: 28px; height: 28px; cursor: pointer; backdrop-filter: blur(4px); }
+        .ad-body { position: relative; width: 100%; }
+        .ad-content { position: relative; width: 100%; }
+        .ad-content img { width: 100%; height: 200px; object-fit: cover; display: block; }
+        .ad-content h4 { position: absolute; bottom: 38px; right: 0; left: 0; margin: 0; padding: 18px 12px 4px; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 0.9rem; font-weight: 800; text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .btn-nav-ad { position: absolute; top: 42%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.45); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); z-index: 3; }
+        .btn-nav-prev { right: 6px; }
+        .btn-nav-next { left: 6px; }
+        .ad-footer { position: absolute; bottom: 6px; left: 6px; right: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; z-index: 3; }
+        .btn-ad-wa, .btn-ad-details, .btn-book-ad { background: rgba(15, 23, 42, 0.62); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 2px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; backdrop-filter: blur(6px); }
+        .btn-ad-wa { background: rgba(21, 128, 61, 0.72); border-color: rgba(134, 239, 172, 0.4); }
+        .btn-book-ad { background: rgba(180, 83, 9, 0.72); border-color: rgba(253, 224, 71, 0.4); }
+
 
         .categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
         .cat-card { border-radius: 14px; padding: 10px 4px; text-align: center; color: white; cursor: pointer; transition: transform 0.15s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 86px; border: 3px solid transparent; }
@@ -91,11 +89,8 @@
 <body>
     <div class="container">
         <div class="ad-board">
-            <div class="ad-header">
-                          <span class="ad-header-title" onclick="secretAdminUnlock()" style="cursor:pointer; user-select:none;">👑 لوحة إعلانات المطور والعملاء</span>
+               <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
 
-            <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
-</div>
 
                       <div class="ad-body">
                 <button class="btn-nav-ad btn-nav-prev" onclick="prevBanner()" title="السابق">❮</button>
@@ -110,7 +105,8 @@
 
         </div>
         <div class="categories-grid">
-            <div class="cat-card c-all active" onclick="selectCategory('الكل', this)"><div class="cat-icon">🏘️</div><div class="cat-name">الكل</div></div>
+            <div class="cat-card c-all active" onclick="selectCategory('الكل', this); secretAdminUnlock();
+"><div class="cat-icon">🏘️</div><div class="cat-name">الكل</div></div>
             <div class="cat-card c-beach" onclick="selectCategory('شواطئ', this)"><div class="cat-icon">⛱️</div><div class="cat-name">شواطئ</div></div>
             <div class="cat-card c-food" onclick="selectCategory('مطاعم', this)"><div class="cat-icon">🍽️</div><div class="cat-name">مطاعم</div></div>
             <div class="cat-card c-resort" onclick="selectCategory('مصايف وشاليهات', this)"><div class="cat-icon">🌴</div><div class="cat-name">مصايف وشاليهات</div></div>
@@ -410,8 +406,17 @@
             document.getElementById('btnSaveSrv').textContent = "حفظ التعديل";
             document.getElementById('addServiceModal').classList.add('open');
         }
-
-               function openAdminAdModal() {
+        function openAdminAdModal() {
+            const sel = document.getElementById('adSelect');
+            if (sel) {
+                sel.innerHTML = banners.map((b, i) => `<option value="${i}" ${i === bannerIdx ? 'selected' : ''}>${i + 1}. ${b.title || 'إعلان بدون عنوان'}</option>`).join('');
+            }
+            loadSelectedAdToForm();
+            document.getElementById('adminAdModal').classList.add('open');
+        }
+        function loadSelectedAdToForm() {
+            const sel = document.getElementById('adSelect');
+            if (sel && sel.value !== "") bannerIdx = parseInt(sel.value, 10);
             if (banners.length > 0 && banners[bannerIdx]) {
                 const ad = banners[bannerIdx];
                 document.getElementById('adTitle').value = ad.title || '';
@@ -422,8 +427,8 @@
                 document.getElementById('adPhone').value = '';
                 document.getElementById('adDesc').value = '';
             }
-            document.getElementById('adminAdModal').classList.add('open');
         }
+           
 
         function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
                     async function submitNewService() {
