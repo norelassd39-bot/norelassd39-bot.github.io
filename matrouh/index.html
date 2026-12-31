@@ -89,10 +89,11 @@
     <div class="container">
         <div class="ad-board">
             <div class="ad-header">
-                <span class="ad-header-title">👑 لوحة إعلانات المطور والعملاء</span>
+                          <span class="ad-header-title" onclick="secretAdminUnlock()" style="cursor:pointer; user-select:none;">👑 لوحة إعلانات المطور والعملاء</span>
 
-                <button class="lock-btn" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
-            </div>
+            <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
+</div>
+
             <div class="ad-body">
                 <div class="ad-side-actions">
                     <button class="btn-ad-wa" onclick="contactCurrentAd()">💬 تواصل</button>
@@ -142,7 +143,7 @@
         <div class="modal-box">
             <h3>➕ إضافة نشاط جديد</h3>
             <div class="form-group"><input type="password" id="srvAdminPass" placeholder="اختر رقماً سرياً خاصاً بك (للتعديل والحذف لاحقاً)"></div>
-            
+                        <input type="hidden" id="editSrvId" value="">
             <div class="form-group"><input type="text" id="srvName" placeholder="اسم النشاط أو الخدمة"></div>
             <div class="form-group">
                 <label>القسم الرئيسي:</label>
@@ -267,6 +268,8 @@
                 statusEl.textContent = "🟢 متصل بالسيرفر";
                 statusEl.classList.add("online");
                 renderBanner();
+                                startBannerAutoSlide();
+
                 renderServices();
             } catch (err) {
                 statusEl.textContent = "🟡 بانتظار الاتصال بالسيرفر";
@@ -379,7 +382,8 @@
                     <div class="rating-row"><div class="stars-display">⭐ ${avg > 0 ? avg.toFixed(1) : 'جديد'} <span style="color:#64748b; font-weight:600; font-size:0.75rem;">(${count} تقييم)</span></div>
                     <div class="rate-stars">${[1,2,3,4,5].map(num => `<button class="star-btn ${userVote >= num ? 'filled' : ''}" onclick="rateService('${s.id}', ${num})">★</button>`).join('')}</div></div>
                     <div class="srv-desc">${s.desc || ''}</div>
-                    <div class="srv-actions">${s.phone ? `<a href="tel:${s.phone}" class="srv-btn btn-call">📞 اتصال</a><button class="srv-btn btn-wa" onclick="openWhatsApp('${s.phone}', 'مرحباً، وجدت نشاطكم على تطبيق أهل مطروح')">💬 واتساب</button>` : ''}<button class="srv-btn btn-del" onclick="deleteService('${s.id}')">🗑️</button></div>
+                    <div class="srv-actions">${s.phone ? `<a href="tel:${s.phone}" class="srv-btn btn-call">📞 اتصال</a><button class="srv-btn btn-wa" onclick="openWhatsApp('${s.phone}', 'مرحباً، وجدت نشاطكم على تطبيق أهل مطروح')">💬 واتساب</button>` : ''}<button class="srv-btn" style="background:#0284c7; color:white; padding:6px 10px;" onclick="editService('${s.id}')" title="تعديل النشاط">✏️</button>
+<button class="srv-btn btn-del" onclick="deleteService('${s.id}')">🗑️</button></div>
                 </div>`;
             }).join('');
         }
@@ -389,7 +393,22 @@
             const subs = SUBCATEGORIES_MAP[cat] || ["عام"];
             subSelect.innerHTML = subs.map(sub => `<option value="${sub}">${sub}</option>`).join('');
         }
-        function openAddServiceModal() { updateModalSubcategories(); document.getElementById('addServiceModal').classList.add('open'); }
+               function openAddServiceModal() { document.getElementById('editSrvId').value = ""; document.getElementById('btnSaveSrv').textContent = "حفظ ونشر"; updateModalSubcategories(); document.getElementById('addServiceModal').classList.add('open'); }
+        function editService(id) {
+            const srv = allServices.find(item => item.id === id);
+            if (!srv) return;
+            document.getElementById('editSrvId').value = srv.id;
+            document.getElementById('srvAdminPass').value = "";
+            document.getElementById('srvName').value = srv.name || "";
+            document.getElementById('srvCat').value = srv.category || "مطاعم";
+            updateModalSubcategories();
+            if (srv.subCategory) document.getElementById('srvSubCat').value = srv.subCategory;
+            document.getElementById('srvPhone').value = srv.phone || "";
+            document.getElementById('srvDesc').value = srv.desc || "";
+            document.getElementById('btnSaveSrv').textContent = "حفظ التعديل";
+            document.getElementById('addServiceModal').classList.add('open');
+        }
+
                function openAdminAdModal() {
             if (banners.length > 0 && banners[bannerIdx]) {
                 const ad = banners[bannerIdx];
@@ -405,9 +424,10 @@
         }
 
         function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
-              async function submitNewService() {
-            const ownerPass = normalizePass(document.getElementById('srvAdminPass').value);
-            if (!ownerPass) return alert("يرجى كتابة رقم سري خاص بك لحماية نشاطك عند التعديل أو الحذف!");
+                    async function submitNewService() {
+            const editId = document.getElementById('editSrvId').value;
+            const passInput = normalizePass(document.getElementById('srvAdminPass').value);
+            if (!passInput) return alert("يرجى كتابة الرقم السري الخاص بك!");
             const name = document.getElementById('srvName').value.trim();
             const category = document.getElementById('srvCat').value;
             const subCategory = document.getElementById('srvSubCat').value;
@@ -416,19 +436,35 @@
             const fileInput = document.getElementById('srvImgFile');
             if (!name || !phone) return alert("يرجى إدخال اسم النشاط ورقم الهاتف.");
             const btn = document.getElementById('btnSaveSrv');
-            btn.textContent = "جاري النشر..."; btn.disabled = true;
+            btn.textContent = editId ? "جاري التعديل..." : "جاري النشر..."; btn.disabled = true;
             try {
-                const image = fileInput.files && fileInput.files[0] ? await compressImageToBase64(fileInput.files[0]) : "";
-                await fetch(`${DB_URL}/services.json`, {
-                    method: 'POST',
-                    body: JSON.stringify({ name, category, subCategory, phone, desc, image, ownerPass, ratingCount: 0, ratingTotal: 0, createdAt: Date.now() })
-                });
-                document.getElementById('srvAdminPass').value = ""; document.getElementById('srvName').value = ""; document.getElementById('srvPhone').value = ""; document.getElementById('srvDesc').value = ""; fileInput.value = "";
+                if (editId) {
+                    const oldSrv = allServices.find(item => item.id === editId);
+                    if (!oldSrv || !isAuthorized(passInput, oldSrv.ownerPass)) {
+                        btn.textContent = "حفظ التعديل"; btn.disabled = false;
+                        return alert("الرقم السري غير صحيح! لا يمكنك تعديل نشاط لا يخصك.");
+                    }
+                    const image = (fileInput.files && fileInput.files[0]) ? await compressImageToBase64(fileInput.files[0]) : (oldSrv.image || "");
+                    await fetch(`${DB_URL}/services/${editId}.json`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ name, category, subCategory, phone, desc, image })
+                    });
+                    alert("تم تعديل بيانات وصورة النشاط بنجاح!");
+                } else {
+                    const image = fileInput.files && fileInput.files[0] ? await compressImageToBase64(fileInput.files[0]) : "";
+                    await fetch(`${DB_URL}/services.json`, {
+                        method: 'POST',
+                        body: JSON.stringify({ name, category, subCategory, phone, desc, image, ownerPass: passInput, ratingCount: 0, ratingTotal: 0, createdAt: Date.now() })
+                    });
+                    alert("تم نشر نشاطك بنجاح! احتفظ برقمك السري للتعديل أو الحذف لاحقاً.");
+                }
+                document.getElementById('editSrvId').value = ""; document.getElementById('srvAdminPass').value = ""; document.getElementById('srvName').value = ""; document.getElementById('srvPhone').value = ""; document.getElementById('srvDesc').value = ""; fileInput.value = "";
+                btn.textContent = "حفظ ونشر";
                 closeModals(); loadAllData();
-                alert("تم نشر نشاطك بنجاح! احتفظ برقمك السري لتتمكن من حذفه لاحقاً.");
-            } catch (e) { alert("حدث خطأ أثناء النشر."); }
-            finally { btn.textContent = "حفظ ونشر"; btn.disabled = false; }
+            } catch (e) { alert("حدث خطأ أثناء الحفظ."); }
+            finally { btn.disabled = false; }
         }
+
         async function deleteService(id) {
             const srv = allServices.find(item => item.id === id);
             if (!srv) return;
@@ -494,8 +530,43 @@
             closeModals(); loadAllData();
             alert("تم حذف الإعلان بنجاح.");
         }
-
+        let bannerAutoTimer = null;
+        function startBannerAutoSlide() {
+            clearInterval(bannerAutoTimer);
+            if (banners && banners.length > 1) {
+                bannerAutoTimer = setInterval(() => {
+                    bannerIdx = (bannerIdx + 1) % banners.length;
+                    renderBanner();
+                }, 4000);
+            }
+        }
+        let secretClicks = 0, secretTimer = null;
+        function secretAdminUnlock() {
+            secretClicks++;
+            clearTimeout(secretTimer);
+            secretTimer = setTimeout(() => { secretClicks = 0; }, 2000);
+            if (secretClicks >= 5) {
+                secretClicks = 0;
+                const pass = prompt("وضع المطور - أدخل كود الإدارة:");
+                if (normalizePass(pass) === ADMIN_PASS) {
+                    localStorage.setItem("ahl_matrouh_admin_device", "true");
+                    const btn = document.getElementById("adminLockBtn");
+                    if (btn) btn.style.display = "inline-block";
+                    alert("تم تفعيل وضع المطور على هذا الجهاز بنجاح!");
+                } else if (pass !== null) {
+                    alert("كود غير صحيح.");
+                }
+            }
+        }
+        if (localStorage.getItem("ahl_matrouh_admin_device") === "true") {
+            window.addEventListener("DOMContentLoaded", () => {
+                const btn = document.getElementById("adminLockBtn");
+                if (btn) btn.style.display = "inline-block";
+            });
+        }
         window.addEventListener('DOMContentLoaded', loadAllData);
+        setInterval(() => { if (!document.querySelector('.modal.open')) loadAllData(); }, 10000);
+
     </script>
 </body>
 </html>
