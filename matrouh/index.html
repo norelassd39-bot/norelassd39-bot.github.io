@@ -573,7 +573,23 @@
             });
         }
         window.addEventListener('DOMContentLoaded', loadAllData);
-        setInterval(() => { if (!document.querySelector('.modal.open')) loadAllData(); }, 10000);
+        function startSmartListener() {
+            let firstEvent = true;
+            try {
+                const stream = new EventSource(`${DB_URL}/.json?shallow=true`);
+                const onChange = () => {
+                    if (firstEvent) { firstEvent = false; return; }
+                    if (!document.hidden && !document.querySelector('.modal.open')) loadAllData();
+                };
+                stream.addEventListener('put', onChange);
+                stream.addEventListener('patch', onChange);
+                stream.onerror = () => { stream.close(); setTimeout(startSmartListener, 15000); };
+            } catch (e) {
+                setInterval(() => { if (!document.hidden && !document.querySelector('.modal.open')) loadAllData(); }, 60000);
+            }
+        }
+        window.addEventListener('DOMContentLoaded', startSmartListener);
+
 
     </script>
 </body>
