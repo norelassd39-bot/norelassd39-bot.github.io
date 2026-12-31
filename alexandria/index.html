@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+       <title>أهل إسكندرية | دليل خدمات الإسكندرية</title>
+
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --gold: #eab308;
+            --gold-bg: #fefce8;
+            --wa-green: #22c55e;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-main); color: var(--text-dark); padding-bottom: 85px; }
+        .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+        .ad-board { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border: 1px solid rgba(217, 119, 6, 0.45); background: #ffffff; display: flex; flex-direction: column; }
+        .lock-btn { position: absolute; top: 6px; left: 6px; z-index: 5; background: rgba(15, 23, 42, 0.75); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 50%; width: 24px; height: 24px; font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .ad-body { width: 100%; position: relative; background: #0f172a; }
+        .ad-content { width: 100%; }
+        .ad-content img { width: 100%; max-height: 220px; object-fit: contain; background: #0f172a; display: block; cursor: pointer; margin: 0 auto; }
+        .ad-content h4 { position: absolute; bottom: 0; right: 0; left: 0; margin: 0; padding: 14px 10px 6px; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 0.9rem; font-weight: 800; text-align: center; }
+        .btn-nav-ad { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.55); color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+        .btn-nav-prev { right: 8px; }
+        .btn-nav-next { left: 8px; }
+               .ad-footer { width: 100%; padding: 8px 10px; display: flex; align-items: stretch; justify-content: space-between; gap: 8px; background: #ffffff; border-top: 1px solid #e2e8f0; }
+        .ad-info-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; overflow: hidden; text-align: right; }
+        .ad-info-title { font-size: 0.85rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+        .ad-info-desc { font-size: 0.74rem; font-weight: 600; color: #475569; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .btn-ad-wa { width: 92px; flex-shrink: 0; padding: 8px 6px; border-radius: 10px; font-size: 0.85rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 2px 6px rgba(34, 197, 94, 0.3); }
+
+
+
+        .ad-footer { width: 28%; padding: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
+        .btn-ad-wa { width: 100%; height: 100%; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+        
+        .categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+        .cat-card { border-radius: 14px; padding: 10px 4px; text-align: center; color: white; cursor: pointer; transition: transform 0.15s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 86px; border: 3px solid transparent; }
+        .cat-card:active { transform: scale(0.95); }
+        .cat-card.active { border-color: var(--gold); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+        .cat-icon { font-size: 1.7rem; margin-bottom: 5px; line-height: 1; }
+        .cat-name { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+        .c-all { background: #1d63b8; } .c-beach { background: #d95d16; } .c-food { background: #593530; } .c-resort { background: #0f6856; }
+        .c-realestate { background: #185866; } .c-shops { background: #6d287a; } .c-health { background: #6e2846; } .c-maint { background: #435361; }
+        .c-trans { background: #4f6916; grid-column: 2; } .c-market { background: #262626; grid-column: 3; }
+                      .c-trans { background: #4f6916; grid-column: span 2; } .c-market { background: #262626; grid-column: span 2; }
+        
+
+        .subcategories-bar.visible { display: flex; }
+        .subcategories-bar::-webkit-scrollbar { display: none; }
+        .subcat-btn { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text-dark); padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        .subcat-btn.active { background: #0284c7; color: white; border-color: #0284c7; }
+        .profit-ad-box { display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 10px; margin-bottom: 12px; text-align: center; position: relative; }
+        .profit-ad-box.show { display: block; }
+        .profit-close { position: absolute; top: 4px; left: 8px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+        .filter-btn { flex: 1; background: white; border: 1px solid #e2e8f0; padding: 9px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; color: var(--text-dark); cursor: pointer; }
+        .filter-btn.active { background: #f59e0b; color: white; border-color: #f59e0b; }
+        .section-status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .section-heading { font-size: 0.95rem; font-weight: 800; color: var(--text-dark); }
+        .server-badge { background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+        .server-badge.online { background: #dcfce7; color: #15803d; }
+        .search-input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 12px; font-size: 0.9rem; outline: none; }
+        .services-list { display: flex; flex-direction: column; gap: 10px; }
+        .service-card { background: white; border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; }
+        .srv-img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
+        .srv-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .srv-title { font-size: 1rem; font-weight: 800; color: #0f172a; }
+        .srv-cat { background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; }
+        .rating-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; background: #f8fafc; padding: 5px 10px; border-radius: 10px; }
+        .stars-display { color: #f59e0b; font-size: 0.85rem; font-weight: 800; }
+        .rate-stars { display: flex; gap: 3px; }
+        .star-btn { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #cbd5e1; transition: color 0.15s; }
+        .star-btn.filled, .star-btn:hover { color: #f59e0b; }
+        .srv-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+        .srv-actions { display: flex; gap: 8px; }
+        .srv-btn { flex: 1; padding: 8px; border-radius: 10px; text-align: center; text-decoration: none; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; }
+        .btn-call { background: #e2e8f0; color: #1e293b; }
+        .btn-wa { background: var(--wa-green); color: white; }
+        .btn-del { background: #fee2e2; color: #b91c1c; max-width: 55px; }
+        .bottom-bar { position: fixed; bottom: 0; right: 0; left: 0; background: #0f294a; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; z-index: 999; }
+        .btn-add-activity { background: #1d4ed8; color: white; border: 1px solid #3b82f6; padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; align-items: center; justify-content: center; padding: 15px; }
+        .modal.open { display: flex; }
+        .modal-box { background: white; width: 100%; max-width: 420px; border-radius: 18px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { margin-bottom: 12px; font-size: 1.05rem; }
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.85rem; }
+        .modal-btns { display: flex; gap: 8px; margin-top: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+             <div class="ad-board">
+            <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
+            <div class="ad-body">
+                <button class="btn-nav-ad btn-nav-prev" onclick="prevBanner()" title="السابق">❮</button>
+                <div class="ad-content" id="adDisplay"><p style="color:#64748b; font-size:0.85rem; text-align:center; padding:40px;">جاري التحميل...</p></div>
+                <button class="btn-nav-ad btn-nav-next" onclick="nextBanner()" title="التالي">❯</button>
+            </div>
+            <div class="ad-footer">
+                <div class="ad-info-box" id="adInfoBox" onclick="showAdDetails()"></div>
+                <button class="btn-ad-wa" onclick="contactCurrentAd()">💬<span>تواصل</span></button>
+            </div>
+        </div>
+
+        <div class="categories-grid">
+            <div class="cat-card c-all active" onclick="selectCategory('الكل', this); secretAdminUnlock();
+"><div class="cat-icon">🏘️</div><div class="cat-name">الكل</div></div>
+            <div class="cat-card c-beach" onclick="selectCategory('شواطئ', this)"><div class="cat-icon">⛱️</div><div class="cat-name">شواطئ</div></div>
+            <div class="cat-card c-food" onclick="selectCategory('مطاعم', this)"><div class="cat-icon">🍽️</div><div class="cat-name">مطاعم</div></div>
+            <div class="cat-card c-resort" onclick="selectCategory('مصايف وشاليهات', this)"><div class="cat-icon">🌴</div><div class="cat-name">مصايف وشاليهات</div></div>
+            <div class="cat-card c-realestate" onclick="selectCategory('عقارات وأراضي', this)"><div class="cat-icon">🏢</div><div class="cat-name">عقارات وأراضي</div></div>
+            <div class="cat-card c-shops" onclick="selectCategory('متاجر', this)"><div class="cat-icon">🛍️</div><div class="cat-name">متاجر</div></div>
+            <div class="cat-card c-health" onclick="selectCategory('صحة وصيدليات', this)"><div class="cat-icon">🏥</div><div class="cat-name">صحة وصيدليات</div></div>
+            <div class="cat-card c-maint" onclick="selectCategory('صيانة وحرف', this)"><div class="cat-icon">🔧</div><div class="cat-name">صيانة وحرف</div></div>
+            <div class="cat-card c-trans" onclick="selectCategory('مواصلات ونقل', this)"><div class="cat-icon">🚕</div><div class="cat-name">مواصلات ونقل</div></div>
+            <div class="cat-card c-market" onclick="selectCategory('سوق الجمعة', this)"><div class="cat-icon">🎪</div><div class="cat-name">سوق الجمعة</div></div>
+        </div>
+        <div class="subcategories-bar" id="subcategoriesBar"></div>
+        <div class="profit-ad-box" id="profitAdBox">
+            <button class="profit-close" onclick="closeProfitAd()">✕</button>
+            <div id="profitAdContent" style="font-size:0.8rem; color:#92400e; font-weight:700;">📢 مساحة إعلانية ممولة (تظهر مرة واحدة فقط)</div>
+        </div>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="setSort('top', this)">⭐ الأعلى تقييماً</button>
+            <button class="filter-btn" onclick="setSort('new', this)">🆕 الأحدث</button>
+        </div>
+        <div class="section-status-row">
+            <div class="section-heading" id="sectionTitle">الأعلى تقييماً في الواجهة</div>
+            <div class="server-badge" id="serverStatus">جاري الاتصال بالسيرفر...</div>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 ابحث عن اسم الخدمة أو القسم الداخلي..." oninput="renderServices()">
+        <div class="services-list" id="servicesList"></div>
+    </div>
+    <div class="bottom-bar">
+        <button class="btn-add-activity" onclick="openAddServiceModal()">➕ أضف نشاطك (للمشرف)</button>
+        <button class="btn-book-ad" style="max-width:130px;" onclick="contactAdmin()">💬 الإدارة</button>
+    </div>
+    <div class="modal" id="addServiceModal">
+        <div class="modal-box">
+            <h3>➕ إضافة نشاط جديد</h3>
+            <div class="form-group"><input type="password" id="srvAdminPass" placeholder="اختر رقماً سرياً خاصاً بك (للتعديل والحذف لاحقاً)"></div>
+                        <input type="hidden" id="editSrvId" value="">
+            <div class="form-group"><input type="text" id="srvName" placeholder="اسم النشاط أو الخدمة"></div>
+            <div class="form-group">
+                <label>القسم الرئيسي:</label>
+                <select id="srvCat" onchange="updateModalSubcategories()">
+                    <option value="شواطئ">شواطئ</option>
+                    <option value="مطاعم">مطاعم</option>
+                    <option value="مصايف وشاليهات">مصايف وشاليهات</option>
+                    <option value="عقارات وأراضي">عقارات وأراضي</option>
+                    <option value="متاجر">متاجر</option>
+                    <option value="صحة وصيدليات">صحة وصيدليات</option>
+                    <option value="صيانة وحرف">صيانة وحرف</option>
+                    <option value="مواصلات ونقل">مواصلات ونقل</option>
+                    <option value="سوق الجمعة">سوق الجمعة</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>القسم الداخلي (الفرعي):</label>
+                <select id="srvSubCat"></select>
+            </div>
+            <div class="form-group"><input type="tel" id="srvPhone" placeholder="رقم الهاتف / واتساب"></div>
+            <div class="form-group"><textarea id="srvDesc" rows="2" placeholder="وصف مختصر للخدمة"></textarea></div>
+            <div class="form-group"><label>صورة النشاط (صورة فقط):</label><input type="file" id="srvImgFile" accept="image/*"></div>
+            <div class="modal-btns">
+                <button class="srv-btn btn-wa" id="btnSaveSrv" onclick="submitNewService()">حفظ ونشر</button>
+                <button class="srv-btn btn-call" onclick="closeModals()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="adminAdModal">
+        <div class="modal-box">
+                       <h3>📢 نشر أو تعديل إعلان</h3>
+            <div class="form-group"><input type="password" id="adminPass" placeholder="اختر رقماً سرياً لإعلانك (أو رقم الإدارة)"></div>
+
+            <div class="form-group"><input type="text" id="adTitle" placeholder="عنوان الإعلان"></div>
+           <div class="form-group"><label>اختر صورة الإعلان:</label><input type="file" id="adImgFile" accept="image/*"></div>
+            <div class="form-group"><input type="tel" id="adPhone" placeholder="رقم واتساب المعلن"></div>
+            <div class="form-group"><textarea id="adDesc" rows="2" placeholder="تفاصيل ووصف الإعلان"></textarea></div>
+                     <div class="modal-btns">
+                <button class="srv-btn btn-wa" id="btnSaveAd" onclick="saveNewBanner()">نشر جديد</button>
+                <button class="srv-btn" style="background:#0284c7; color:white;" id="btnUpdateAd" onclick="updateCurrentBanner()">حفظ التعديل</button>
+                <button class="srv-btn" style="background:#ef4444; color:white;" onclick="deleteCurrentBanner()">حذف الحالي</button>
+                <button class="srv-btn btn-call" onclick="closeModals()">إغلاق</button>
+            </div>
+
+        </div>
+    </div>
+    <script>
+                  const DB_URL = "https://ahl-matrouh-default-rtdb" + ".firebaseio" + ".com/alexandria";
+
+  
+      const ADMIN_WA = "201555801529";
+        const ADMIN_PASS = "8015";
+        const SUBCATEGORIES_MAP = {
+            "شواطئ": ["شواطئ عامة", "شواطئ خاصة"],
+            "مطاعم": ["أسماك ومأكولات بحرية", "مشويات وكباب", "وجبات سريعة وبيتزا", "كافيهات", "حلويات", "فول وطعمية وكشري"],
+            "مصايف وشاليهات": ["شاليهات على البحر", "شقق مصيفية مفروشة", "فنادق وقرى سياحية", "حجز رحلات"],
+            "عقارات وأراضي": ["شقق تمليك", "أراضي للبيع", "محلات تجارية", "مقاولات وتشطيبات"],
+            "متاجر": ["سوبر ماركت وعطارة", "ملابس وأحذية", "موبايلات وإلكترونيات", "أدوات منزلية", "خضار وفاكهة", " مكتبات و هدايا "],
+            "صحة وصيدليات": ["صيدليات", "عيادات وأطباء", "مستشفيات ومراكز طبية", "معامل تحاليل وأشعة"],
+            "صيانة وحرف": ["كهرباء وسباكة", "تكييف وتبريد", "صيانة أجهزة منزلية", "نجارة وحدادة وألوميتال", "صيانة سيارات"],
+         "مواصلات ونقل": ["تاكسي ومشاوير خاصة", "نقل عفش وبضائع", "رحلات ", "ميكروباص وسفر"],
+            "سوق الجمعة": ["مستعمل وأثاث", "طيور وحيوانات", "عروض وتصفيات"]
+              };
+        let allServices = [];
+        let banners = [];
+        let bannerIdx = 0;
+        let selectedCategory = 'الكل';
+        let selectedSubCategory = 'الكل';
+        let currentSort = 'top';
+        let profitAdShown = false;
+        function triggerProfitAdOnce() { if (profitAdShown) return; profitAdShown = true; document.getElementById('profitAdBox').classList.add('show'); }
+        function closeProfitAd() { document.getElementById('profitAdBox').classList.remove('show'); }
+                function normalizePass(val) {
+            return (val || "").toString().trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+        }
+        function isAuthorized(inputPass, ownerPass) {
+            const cleanInput = normalizePass(inputPass);
+            if (!cleanInput) return false;
+            return cleanInput === ADMIN_PASS || (ownerPass && cleanInput === normalizePass(ownerPass));
+        }
+
+        function compressImageToBase64(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve("");
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 700;
+                        let width = img.width, height = img.height;
+                        if (width > MAX_WIDTH) { height = Math.round((height * MAX_WIDTH) / width); width = MAX_WIDTH; }
+                        canvas.width = width; canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.onerror = () => resolve("");
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve("");
+                reader.readAsDataURL(file);
+            });
+        }
+        function openWhatsApp(phone, text = "") {
+            if (!phone) return;
+            let clean = phone.toString().replace(/\D/g, '');
+            if (clean.startsWith('01')) clean = '2' + clean;
+            window.open("https://wa." + "me/" + clean + "?text=" + encodeURIComponent(text), '_blank');
+
+
+        }
+        function bookAdSpace() { openWhatsApp(ADMIN_WA, "مرحباً، أرغب في حجز مساحة إعلانية معتمدة في تطبيق أهل الإسكندرية."); }
+        function contactAdmin() { openWhatsApp(ADMIN_WA, "مرحباً إدارة تطبيق أهل الإسكندرية، أرغب في طلب إضافة نشاطي التجاري."); }
+        async function loadAllData() {
+            const statusEl = document.getElementById('serverStatus');
+            try {
+                const [bRes, sRes] = await Promise.all([ fetch(`${DB_URL}/banners.json`), fetch(`${DB_URL}/services.json`) ]);
+            
+                if (!bRes.ok || !sRes.ok) throw new Error("خطأ في الاتصال");
+                const bData = await bRes.json();
+                const sData = await sRes.json();
+                banners = bData ? Object.keys(bData).map(k => ({ id: k, ...bData[k] })) : [];
+                allServices = sData ? Object.keys(sData).map(k => ({ id: k, ...sData[k] })) : [];
+                statusEl.textContent = "🟢 متصل بالسيرفر";
+                statusEl.classList.add("online");
+                renderBanner();
+                                startBannerAutoSlide();
+
+                renderServices();
+            } catch (err) {
+                statusEl.textContent = "🟡 بانتظار الاتصال بالسيرفر";
+                renderBanner();
+                renderServices();
+            }
+        }
+        function renderBanner() {
+                const box = document.getElementById('adDisplay');
+        const infoBox = document.getElementById('adInfoBox');
+        if (!banners.length) {
+            box.innerHTML = `<div style="color:#fbbf24; padding:45px 15px; text-align:center; font-weight:800;">مساحتك الإعلانية المعتمدة هنا</div>`;
+            if (infoBox) infoBox.innerHTML = `<div class="ad-info-title">أهل الإسكندرية</div><div class="ad-info-desc">أعلن معنا الآن ووصل خدمتك لكل أهالي وزوار الإسكندرية</div>`;
+            return;
+        }
+
+        if (bannerIdx >= banners.length) bannerIdx = 0;
+        const ad = banners[bannerIdx];
+        box.innerHTML = `${ad.image ? `<img src="${ad.image}" alt="صورة الإعلان" onclick="showAdDetails()">` : ''}`;
+                 if (infoBox) {
+            const footer = infoBox.parentElement;
+            if (footer) {
+                footer.style.cssText = "position:static !important; width:100% !important; padding:8px 10px !important; display:flex !important; flex-direction:row !important; align-items:stretch !important; justify-content:space-between !important; gap:8px !important; background:#ffffff !important; border-top:1px solid #e2e8f0 !important;";
+                const waBtn = footer.querySelector('.btn-ad-wa');
+                if (waBtn) waBtn.style.cssText = "position:static !important; width:88px !important; flex-shrink:0 !important; padding:8px 6px !important; border-radius:10px !important; font-size:0.85rem !important; font-weight:800 !important; background:#22c55e !important; color:#ffffff !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; border:none !important;";
+            }
+            infoBox.style.cssText = "position:static !important; flex:1 !important; min-width:0 !important; background:#fefce8 !important; border:1px solid #fde047 !important; border-radius:10px !important; padding:8px 12px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; text-align:right !important; cursor:pointer !important;";
+            infoBox.innerHTML = `<div style="font-size:0.9rem; font-weight:800; color:#0f172a; margin-bottom:3px;">${ad.title || 'إعلان ممول'}</div><div style="font-size:0.78rem; font-weight:600; color:#475569; line-height:1.4;">${ad.desc || ad.description || 'اضغط للتفاصيل أو تواصل معنا مباشرة عبر واتساب'}</div>`;
+        }
+
+    }
+
+
+        function nextBanner() { if (banners.length) { bannerIdx = (bannerIdx + 1) % banners.length; renderBanner(); triggerProfitAdOnce(); } }
+        function prevBanner() { if (banners.length) { bannerIdx = (bannerIdx - 1 + banners.length) % banners.length; renderBanner(); triggerProfitAdOnce(); } }
+        function contactCurrentAd() {
+            if (!banners.length) return bookAdSpace();
+            const ad = banners[bannerIdx];
+            openWhatsApp(ad.phone || ADMIN_WA, `مرحباً، بخصوص إعلانكم (${ad.title}) على تطبيق أهل الإسكندرية.`);
+        }
+        function showAdDetails() {
+            if (!banners.length) return alert("لا توجد تفاصيل إضافية حالياً.");
+            const ad = banners[bannerIdx];
+            alert(`${ad.title}\n\n${ad.desc || 'تواصل معنا عبر زر واتساب للمزيد من التفاصيل.'}`);
+        }
+        function selectCategory(cat, el) {
+            selectedCategory = cat;
+            selectedSubCategory = 'الكل';
+            document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            const subBar = document.getElementById('subcategoriesBar');
+            if (cat === 'الكل' || !SUBCATEGORIES_MAP[cat]) {
+                subBar.classList.remove('visible');
+                subBar.innerHTML = '';
+                document.getElementById('sectionTitle').textContent = 'الأعلى تقييماً في الواجهة';
+            } else {
+                const subs = ['الكل', ...SUBCATEGORIES_MAP[cat]];
+                subBar.innerHTML = subs.map(sub => `<button class="subcat-btn ${sub === 'الكل' ? 'active' : ''}" onclick="selectSubCategory('${sub}', this)">${sub}</button>`).join('');
+                subBar.classList.add('visible');
+                document.getElementById('sectionTitle').textContent = `قسم: ${cat}`;
+                triggerProfitAdOnce();
+            }
+            renderServices();
+        }
+        function selectSubCategory(sub, el) {
+            selectedSubCategory = sub;
+            document.querySelectorAll('.subcat-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('sectionTitle').textContent = sub === 'الكل' ? `قسم: ${selectedCategory}` : `${selectedCategory} ⬅️ ${sub}`;
+            renderServices();
+        }
+        function setSort(type, el) {
+            currentSort = type;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderServices();
+        }
+        function getRatingStats(s) {
+            const count = s.ratingCount || 0;
+            const total = s.ratingTotal || 0;
+            const avg = count > 0 ? (total / count) : 0;
+            return { avg, count };
+        }
+        async function rateService(id, stars) {
+            const votedKey = `voted_${id}`;
+            if (localStorage.getItem(votedKey)) return alert("لقد قمت بتقييم هذا النشاط مسبقاً!");
+            const srv = allServices.find(item => item.id === id);
+            if (!srv) return;
+            const newCount = (srv.ratingCount || 0) + 1;
+            const newTotal = (srv.ratingTotal || 0) + stars;
+            try {
+                await fetch(`${DB_URL}/services/${id}.json`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ ratingCount: newCount, ratingTotal: newTotal })
+                });
+                localStorage.setItem(votedKey, stars);
+                srv.ratingCount = newCount;
+                srv.ratingTotal = newTotal;
+                renderServices();
+                alert(`شكراً لك! تم تسجيل تقييمك (${stars} نجوم).`);
+            } catch (e) { alert("تعذر حفظ التقييم، تحقق من اتصال الإنترنت."); }
+        }
+        function renderServices() {
+            const list = document.getElementById('servicesList');
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            let filtered = allServices.filter(s => {
+                const matchCat = selectedCategory === 'الكل' || s.category === selectedCategory;
+                const matchSub = selectedSubCategory === 'الكل' || s.subCategory === selectedSubCategory;
+                const matchQ = !q || (s.name && s.name.toLowerCase().includes(q)) || (s.subCategory && s.subCategory.toLowerCase().includes(q)) || (s.desc && s.desc.toLowerCase().includes(q));
+                return matchCat && matchSub && matchQ;
+            });
+            if (currentSort === 'top') {
+                filtered.sort((a, b) => {
+                    const rA = getRatingStats(a), rB = getRatingStats(b);
+                    if (rB.avg !== rA.avg) return rB.avg - rA.avg;
+                    return rB.count - rA.count;
+                });
+            } else { filtered = [...filtered].reverse(); }
+            if (!filtered.length) { list.innerHTML = `<div style="text-align:center; padding:25px; color:#64748b; font-size:0.85rem;">لا توجد أنشطة مسجلة في هذا القسم حالياً.</div>`; return; }
+            list.innerHTML = filtered.map(s => {
+                const { avg, count } = getRatingStats(s);
+                const userVote = Number(localStorage.getItem(`voted_${s.id}`) || 0);
+                return `<div class="service-card">
+                    ${s.image ? `<img src="${s.image}" class="srv-img" alt="صورة النشاط">` : ''}
+                    <div class="srv-top"><div class="srv-title">${s.name}</div><span class="srv-cat">${s.category || 'عام'}${s.subCategory ? ` • ${s.subCategory}` : ''}</span></div>
+                    <div class="rating-row"><div class="stars-display">⭐ ${avg > 0 ? avg.toFixed(1) : 'جديد'} <span style="color:#64748b; font-weight:600; font-size:0.75rem;">(${count} تقييم)</span></div>
+                    <div class="rate-stars">${[1,2,3,4,5].map(num => `<button class="star-btn ${userVote >= num ? 'filled' : ''}" onclick="rateService('${s.id}', ${num})">★</button>`).join('')}</div></div>
+                    <div class="srv-desc">${s.desc || ''}</div>
+                    <div class="srv-actions">${s.phone ? `<a href="tel:${s.phone}" class="srv-btn btn-call">📞 اتصال</a><button class="srv-btn btn-wa" onclick="openWhatsApp('${s.phone}', 'مرحباً، وجدت نشاطكم على تطبيق أهل الإسكندرية')">💬 واتساب</button>` : ''}<button class="srv-btn" style="background:#0284c7; color:white; padding:6px 10px;" onclick="editService('${s.id}')" title="تعديل النشاط">✏️</button>
+<button class="srv-btn btn-del" onclick="deleteService('${s.id}')">🗑️</button></div>
+                </div>`;
+            }).join('');
+        }
+        function updateModalSubcategories() {
+            const cat = document.getElementById('srvCat').value;
+            const subSelect = document.getElementById('srvSubCat');
+            const subs = SUBCATEGORIES_MAP[cat] || ["عام"];
+            subSelect.innerHTML = subs.map(sub => `<option value="${sub}">${sub}</option>`).join('');
+        }
+               function openAddServiceModal() { document.getElementById('editSrvId').value = ""; document.getElementById('btnSaveSrv').textContent = "حفظ ونشر"; updateModalSubcategories(); document.getElementById('addServiceModal').classList.add('open'); }
+        function editService(id) {
+            const srv = allServices.find(item => item.id === id);
+            if (!srv) return;
+            document.getElementById('editSrvId').value = srv.id;
+            document.getElementById('srvAdminPass').value = "";
+            document.getElementById('srvName').value = srv.name || "";
+            document.getElementById('srvCat').value = srv.category || "مطاعم";
+            updateModalSubcategories();
+            if (srv.subCategory) document.getElementById('srvSubCat').value = srv.subCategory;
+            document.getElementById('srvPhone').value = srv.phone || "";
+            document.getElementById('srvDesc').value = srv.desc || "";
+            document.getElementById('btnSaveSrv').textContent = "حفظ التعديل";
+            document.getElementById('addServiceModal').classList.add('open');
+        }
+        function openAdminAdModal() {
+            const sel = document.getElementById('adSelect');
+            if (sel) {
+                sel.innerHTML = banners.map((b, i) => `<option value="${i}" ${i === bannerIdx ? 'selected' : ''}>${i + 1}. ${b.title || 'إعلان بدون عنوان'}</option>`).join('');
+            }
+            loadSelectedAdToForm();
+            document.getElementById('adminAdModal').classList.add('open');
+        }
+        function loadSelectedAdToForm() {
+            const sel = document.getElementById('adSelect');
+            if (sel && sel.value !== "") bannerIdx = parseInt(sel.value, 10);
+            if (banners.length > 0 && banners[bannerIdx]) {
+                const ad = banners[bannerIdx];
+                document.getElementById('adTitle').value = ad.title || '';
+                document.getElementById('adPhone').value = ad.phone || '';
+                document.getElementById('adDesc').value = ad.desc || '';
+            } else {
+                document.getElementById('adTitle').value = '';
+                document.getElementById('adPhone').value = '';
+                document.getElementById('adDesc').value = '';
+            }
+        }
+           
+
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+                    async function submitNewService() {
+            const editId = document.getElementById('editSrvId').value;
+            const passInput = normalizePass(document.getElementById('srvAdminPass').value);
+            if (!passInput) return alert("يرجى كتابة الرقم السري الخاص بك!");
+            const name = document.getElementById('srvName').value.trim();
+            const category = document.getElementById('srvCat').value;
+            const subCategory = document.getElementById('srvSubCat').value;
+            const phone = document.getElementById('srvPhone').value.trim();
+            const desc = document.getElementById('srvDesc').value.trim();
+            const fileInput = document.getElementById('srvImgFile');
+            if (!name || !phone) return alert("يرجى إدخال اسم النشاط ورقم الهاتف.");
+            const btn = document.getElementById('btnSaveSrv');
+            btn.textContent = editId ? "جاري التعديل..." : "جاري النشر..."; btn.disabled = true;
+            try {
+                if (editId) {
+                    const oldSrv = allServices.find(item => item.id === editId);
+                    if (!oldSrv || !isAuthorized(passInput, oldSrv.ownerPass)) {
+                        btn.textContent = "حفظ التعديل"; btn.disabled = false;
+                        return alert("الرقم السري غير صحيح! لا يمكنك تعديل نشاط لا يخصك.");
+                    }
+                    const image = (fileInput.files && fileInput.files[0]) ? await compressImageToBase64(fileInput.files[0]) : (oldSrv.image || "");
+                    await fetch(`${DB_URL}/services/${editId}.json`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ name, category, subCategory, phone, desc, image })
+                    });
+                    alert("تم تعديل بيانات وصورة النشاط بنجاح!");
+                } else {
+                    const image = fileInput.files && fileInput.files[0] ? await compressImageToBase64(fileInput.files[0]) : "";
+                    await fetch(`${DB_URL}/services.json`, {
+                        method: 'POST',
+                        body: JSON.stringify({ name, category, subCategory, phone, desc, image, ownerPass: passInput, ratingCount: 0, ratingTotal: 0, createdAt: Date.now() })
+                    });
+                    alert("تم نشر نشاطك بنجاح! احتفظ برقمك السري للتعديل أو الحذف لاحقاً.");
+                }
+                document.getElementById('editSrvId').value = ""; document.getElementById('srvAdminPass').value = ""; document.getElementById('srvName').value = ""; document.getElementById('srvPhone').value = ""; document.getElementById('srvDesc').value = ""; fileInput.value = "";
+                btn.textContent = "حفظ ونشر";
+                closeModals(); loadAllData();
+            } catch (e) { alert("حدث خطأ أثناء الحفظ."); }
+            finally { btn.disabled = false; }
+        }
+
+        async function deleteService(id) {
+            const srv = allServices.find(item => item.id === id);
+            if (!srv) return;
+            const passInput = prompt("أدخل الرقم السري الخاص بصاحب هذا النشاط (أو رقم الإدارة) للحذف:");
+            if (passInput === null) return;
+            if (!isAuthorized(passInput, srv.ownerPass)) return alert("الرقم السري غير صحيح! لا يمكنك حذف نشاط لا يخصك.");
+            if (!confirm("هل أنت متأكد من حذف هذا النشاط نهائياً؟")) return;
+            await fetch(`${DB_URL}/services/${id}.json`, { method: 'DELETE' });
+            loadAllData();
+            alert("تم حذف النشاط بنجاح.");
+        }
+        async function saveNewBanner() {
+            const ownerPass = normalizePass(document.getElementById('adminPass').value);
+            if (!ownerPass) return alert("يرجى كتابة رقم سري خاص بإعلانك لحمايته عند التعديل أو الحذف!");
+            const title = document.getElementById('adTitle').value.trim();
+            const phone = document.getElementById('adPhone').value.trim();
+            const desc = document.getElementById('adDesc').value.trim();
+            const fileInput = document.getElementById('adImgFile');
+            if (!title || !fileInput.files || !fileInput.files[0]) return alert("يرجى كتابة عنوان الإعلان واختيار صورة.");
+            const btn = document.getElementById('btnSaveAd');
+            btn.textContent = "جاري النشر..."; btn.disabled = true;
+            try {
+                const image = await compressImageToBase64(fileInput.files[0]);
+                await fetch(`${DB_URL}/banners.json`, { method: 'POST', body: JSON.stringify({ title, image, phone, desc, ownerPass }) });
+                document.getElementById('adminPass').value = ""; document.getElementById('adTitle').value = ""; document.getElementById('adPhone').value = ""; document.getElementById('adDesc').value = ""; fileInput.value = "";
+                closeModals(); loadAllData();
+                alert("تم نشر إعلانك فوراً! احتفظ برقمك السري لتعديله أو حذفه لاحقاً.");
+            } catch (e) { alert("حدث خطأ أثناء نشر الإعلان."); }
+            finally { btn.textContent = "نشر جديد"; btn.disabled = false; }
+        }
+        async function updateCurrentBanner() {
+            if (!banners.length) return alert("لا يوجد إعلان حالي لتعديله، اضغط نشر جديد.");
+            const currentAd = banners[bannerIdx];
+            const passInput = document.getElementById('adminPass').value;
+            if (!isAuthorized(passInput, currentAd.ownerPass)) return alert("الرقم السري غير صحيح! لا يمكنك تعديل إعلان لا يخصك.");
+            const title = document.getElementById('adTitle').value.trim();
+            const phone = document.getElementById('adPhone').value.trim();
+            const desc = document.getElementById('adDesc').value.trim();
+            const fileInput = document.getElementById('adImgFile');
+            if (!title) return alert("يرجى كتابة عنوان الإعلان.");
+            const btn = document.getElementById('btnUpdateAd');
+            btn.textContent = "جاري التعديل..."; btn.disabled = true;
+            try {
+                const image = (fileInput.files && fileInput.files[0]) ? await compressImageToBase64(fileInput.files[0]) : (currentAd.image || "");
+                await fetch(`${DB_URL}/banners/${currentAd.id}.json`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ title, image, phone, desc })
+                });
+                document.getElementById('adminPass').value = ""; fileInput.value = "";
+                closeModals(); loadAllData();
+                alert("تم تعديل الإعلان بنجاح!");
+            } catch (e) { alert("حدث خطأ أثناء تعديل الإعلان."); }
+            finally { btn.textContent = "حفظ التعديل"; btn.disabled = false; }
+        }
+        async function deleteCurrentBanner() {
+            if (!banners.length) return alert("لا يوجد إعلان لحذفه.");
+            const currentAd = banners[bannerIdx];
+            const passInput = document.getElementById('adminPass').value;
+            if (!isAuthorized(passInput, currentAd.ownerPass)) return alert("الرقم السري غير صحيح! لا يمكنك حذف إعلان لا يخصك.");
+            if (!confirm("هل أنت متأكد من حذف هذا الإعلان نهائياً؟")) return;
+            await fetch(`${DB_URL}/banners/${currentAd.id}.json`, { method: "DELETE" });
+            document.getElementById('adminPass').value = "";
+            closeModals(); loadAllData();
+            alert("تم حذف الإعلان بنجاح.");
+        }
+        let bannerAutoTimer = null;
+        function startBannerAutoSlide() {
+            clearInterval(bannerAutoTimer);
+            if (banners && banners.length > 1) {
+                bannerAutoTimer = setInterval(() => {
+                    bannerIdx = (bannerIdx + 1) % banners.length;
+                    renderBanner();
+                }, 4000);
+            }
+        }
+        let secretClicks = 0, secretTimer = null;
+        function secretAdminUnlock() {
+            secretClicks++;
+            clearTimeout(secretTimer);
+            secretTimer = setTimeout(() => { secretClicks = 0; }, 2000);
+            if (secretClicks >= 5) {
+                secretClicks = 0;
+                const pass = prompt("وضع المطور - أدخل كود الإدارة:");
+                if (normalizePass(pass) === ADMIN_PASS) {
+                    localStorage.setItem("ahl_matrouh_admin_device", "true");
+                    const btn = document.getElementById("adminLockBtn");
+                    if (btn) btn.style.display = "inline-block";
+                    alert("تم تفعيل وضع المطور على هذا الجهاز بنجاح!");
+                } else if (pass !== null) {
+                    alert("كود غير صحيح.");
+                }
+            }
+        }
+        if (localStorage.getItem("ahl_matrouh_admin_device") === "true") {
+            window.addEventListener("DOMContentLoaded", () => {
+                const btn = document.getElementById("adminLockBtn");
+                if (btn) btn.style.display = "inline-block";
+            });
+        }
+        window.addEventListener('DOMContentLoaded', loadAllData);
+        function startSmartListener() {
+            let firstEvent = true;
+            try {
+                const stream = new EventSource(`${DB_URL}/.json?shallow=true`);
+                const onChange = () => {
+                    if (firstEvent) { firstEvent = false; return; }
+                    if (!document.hidden && !document.querySelector('.modal.open')) loadAllData();
+                };
+                stream.addEventListener('put', onChange);
+                stream.addEventListener('patch', onChange);
+                stream.onerror = () => { stream.close(); setTimeout(startSmartListener, 15000); };
+            } catch (e) {
+                setInterval(() => { if (!document.hidden && !document.querySelector('.modal.open')) loadAllData(); }, 60000);
+            }
+        }
+        window.addEventListener('DOMContentLoaded', startSmartListener);
+
+
+    </script>
+</body>
+</html>
