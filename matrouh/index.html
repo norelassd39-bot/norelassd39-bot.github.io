@@ -17,15 +17,20 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-main); color: var(--text-dark); padding-bottom: 85px; }
         .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-        .ad-board { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border: 1px solid rgba(217, 119, 6, 0.45); background: #ffffff; display: flex; align-items: stretch; }
+        .ad-board { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); border: 1px solid rgba(217, 119, 6, 0.45); background: #ffffff; display: flex; flex-direction: column; }
         .lock-btn { position: absolute; top: 6px; left: 6px; z-index: 5; background: rgba(15, 23, 42, 0.75); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 50%; width: 24px; height: 24px; font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .ad-body { width: 72%; position: relative; background: #0f172a; flex-shrink: 0; }
-        .ad-content { width: 100%; height: 100%; }
-        .ad-content img { width: 100%; height: 185px; object-fit: cover; display: block; cursor: pointer; }
-        .ad-content h4 { position: absolute; bottom: 0; right: 0; left: 0; margin: 0; padding: 12px 8px 5px; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 0.85rem; font-weight: 800; text-align: center; }
-        .btn-nav-ad { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.5); color: #fff; border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
-        .btn-nav-prev { right: 5px; }
-        .btn-nav-next { left: 5px; }
+
+        .ad-body { width: 100%; position: relative; background: #0f172a; }
+        .ad-content { width: 100%; }
+        .ad-content img { width: 100%; max-height: 220px; object-fit: contain; background: #0f172a; display: block; cursor: pointer; margin: 0 auto; }
+        .ad-content h4 { position: absolute; bottom: 0; right: 0; left: 0; margin: 0; padding: 14px 10px 6px; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 0.9rem; font-weight: 800; text-align: center; }
+        .btn-nav-ad { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.55); color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+        .btn-nav-prev { right: 8px; }
+        .btn-nav-next { left: 8px; }
+        .ad-footer { width: 100%; padding: 8px 12px; display: flex; align-items: center; justify-content: center; background: #ffffff; border-top: 1px solid #f1f5f9; }
+        .btn-ad-wa { width: 100%; padding: 9px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 6px rgba(34, 197, 94, 0.3); }
+
+
         .ad-footer { width: 28%; padding: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
         .btn-ad-wa { width: 100%; height: 100%; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
         
