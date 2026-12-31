@@ -281,14 +281,14 @@
             }
         }
         function renderBanner() {
-            const box = document.getElementById('adDisplay');
-            if (!banners.length) {
-                  const infoBox = document.getElementById('adInfoBox');
+                const box = document.getElementById('adDisplay');
+        const infoBox = document.getElementById('adInfoBox');
         if (!banners.length) {
             box.innerHTML = `<div style="color:#fbbf24; padding:45px 15px; text-align:center; font-weight:800;">مساحتك الإعلانية المعتمدة هنا</div>`;
             if (infoBox) infoBox.innerHTML = `<div class="ad-info-title">أهل مطروح</div><div class="ad-info-desc">أعلن معنا الآن ووصل خدمتك لكل أهالي وزوار مطروح</div>`;
             return;
         }
+
         if (bannerIdx >= banners.length) bannerIdx = 0;
         const ad = banners[bannerIdx];
         box.innerHTML = `${ad.image ? `<img src="${ad.image}" alt="صورة الإعلان" onclick="showAdDetails()">` : ''}`;
