@@ -27,8 +27,12 @@
         .btn-nav-ad { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, 0.55); color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
         .btn-nav-prev { right: 8px; }
         .btn-nav-next { left: 8px; }
-        .ad-footer { width: 100%; padding: 8px 12px; display: flex; align-items: center; justify-content: center; background: #ffffff; border-top: 1px solid #f1f5f9; }
-        .btn-ad-wa { width: 100%; padding: 9px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 6px rgba(34, 197, 94, 0.3); }
+               .ad-footer { width: 100%; padding: 8px 10px; display: flex; align-items: stretch; justify-content: space-between; gap: 8px; background: #ffffff; border-top: 1px solid #e2e8f0; }
+        .ad-info-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; overflow: hidden; text-align: right; }
+        .ad-info-title { font-size: 0.85rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+        .ad-info-desc { font-size: 0.74rem; font-weight: 600; color: #475569; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .btn-ad-wa { width: 92px; flex-shrink: 0; padding: 8px 6px; border-radius: 10px; font-size: 0.85rem; font-weight: 800; cursor: pointer; text-align: center; border: none; background: var(--wa-green); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 2px 6px rgba(34, 197, 94, 0.3); }
+
 
 
         .ad-footer { width: 28%; padding: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; }
@@ -95,10 +99,12 @@
         <div class="ad-board">
                <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
 
-            <div class="ad-body">
-                <button class="btn-nav-ad btn-nav-prev" onclick="prevBanner()" title="السابق">❮</button>
-                <div class="ad-content" id="adDisplay"><p style="color:#64748b; font-size:0.85rem;">جاري التحميل...</p></div>
-                <button class="btn-nav-ad btn-nav-next" onclick="nextBanner()" title="التالي">❯</button>
+                     <div class="ad-footer">
+                <div class="ad-info-box" id="adInfoBox" onclick="showAdDetails()"></div>
+                <button class="btn-ad-wa" onclick="contactCurrentAd()">💬<span>تواصل</span></button>
+            </div>
+
+
             </div>
             <div class="ad-footer">
                 <button class="btn-ad-wa" onclick="contactCurrentAd()">💬<span>تواصل</span></button>
@@ -279,13 +285,21 @@
         function renderBanner() {
             const box = document.getElementById('adDisplay');
             if (!banners.length) {
-                box.innerHTML = `<h4 style="color:#854d0e; margin-bottom:4px;">مساحتك الإعلانية المعتمدة هنا</h4><p style="font-size:0.75rem; color:#64748b;">تواصل مع الإدارة لحجز مساحتك الإعلانية</p>`;
-                return;
-            }
-            if (bannerIdx >= banners.length) bannerIdx = 0;
-            const ad = banners[bannerIdx];
-            box.innerHTML = `${ad.image ? `<img src="${ad.image}" alt="صورة الإعلان" onclick="showAdDetails()">` : ''}<h4>${ad.title || 'إعلان معتمد'}</h4>`;
+                  const infoBox = document.getElementById('adInfoBox');
+        if (!banners.length) {
+            box.innerHTML = `<div style="color:#fbbf24; padding:45px 15px; text-align:center; font-weight:800;">مساحتك الإعلانية المعتمدة هنا</div>`;
+            if (infoBox) infoBox.innerHTML = `<div class="ad-info-title">أهل مطروح</div><div class="ad-info-desc">أعلن معنا الآن ووصل خدمتك لكل أهالي وزوار مطروح</div>`;
+            return;
         }
+        if (bannerIdx >= banners.length) bannerIdx = 0;
+        const ad = banners[bannerIdx];
+        box.innerHTML = `${ad.image ? `<img src="${ad.image}" alt="صورة الإعلان" onclick="showAdDetails()">` : ''}`;
+        if (infoBox) {
+            infoBox.innerHTML = `<div class="ad-info-title">${ad.title || 'إعلان ممول'}</div><div class="ad-info-desc">${ad.desc || 'تواصل معنا الآن لمعرفة التفاصيل والعروض'}</div>`;
+        }
+    }
+
+
         function nextBanner() { if (banners.length) { bannerIdx = (bannerIdx + 1) % banners.length; renderBanner(); triggerProfitAdOnce(); } }
         function prevBanner() { if (banners.length) { bannerIdx = (bannerIdx - 1 + banners.length) % banners.length; renderBanner(); triggerProfitAdOnce(); } }
         function contactCurrentAd() {
