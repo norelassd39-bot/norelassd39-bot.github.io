@@ -96,21 +96,19 @@
 </head>
 <body>
     <div class="container">
-        <div class="ad-board">
-               <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
-
-                     <div class="ad-footer">
+             <div class="ad-board">
+            <button id="adminLockBtn" class="lock-btn" style="display:none;" onclick="openAdminAdModal()" title="إدارة الإعلانات">🔒</button>
+            <div class="ad-body">
+                <button class="btn-nav-ad btn-nav-prev" onclick="prevBanner()" title="السابق">❮</button>
+                <div class="ad-content" id="adDisplay"><p style="color:#64748b; font-size:0.85rem; text-align:center; padding:40px;">جاري التحميل...</p></div>
+                <button class="btn-nav-ad btn-nav-next" onclick="nextBanner()" title="التالي">❯</button>
+            </div>
+            <div class="ad-footer">
                 <div class="ad-info-box" id="adInfoBox" onclick="showAdDetails()"></div>
                 <button class="btn-ad-wa" onclick="contactCurrentAd()">💬<span>تواصل</span></button>
             </div>
-
-
-            </div>
-            <div class="ad-footer">
-                <button class="btn-ad-wa" onclick="contactCurrentAd()">💬<span>تواصل</span></button>
-            </div>
         </div>
-                  
+
         <div class="categories-grid">
             <div class="cat-card c-all active" onclick="selectCategory('الكل', this); secretAdminUnlock();
 "><div class="cat-icon">🏘️</div><div class="cat-name">الكل</div></div>
