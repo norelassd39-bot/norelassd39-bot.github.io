@@ -140,8 +140,9 @@
     </div>
     <div class="modal" id="addServiceModal">
         <div class="modal-box">
-            <h3>🔒 إضافة نشاط معتمد</h3>
-            <div class="form-group"><input type="password" id="srvAdminPass" placeholder="كلمة مرور الإدارة"></div>
+            <h3>➕ إضافة نشاط جديد</h3>
+            <div class="form-group"><input type="password" id="srvAdminPass" placeholder="اختر رقماً سرياً خاصاً بك (للتعديل والحذف لاحقاً)"></div>
+            
             <div class="form-group"><input type="text" id="srvName" placeholder="اسم النشاط أو الخدمة"></div>
             <div class="form-group">
                 <label>القسم الرئيسي:</label>
@@ -172,17 +173,20 @@
     </div>
     <div class="modal" id="adminAdModal">
         <div class="modal-box">
-            <h3>🔒 إدارة لوحة الإعلانات (صورة فقط)</h3>
-            <div class="form-group"><input type="password" id="adminPass" placeholder="كلمة مرور الإدارة"></div>
+                       <h3>📢 نشر أو تعديل إعلان</h3>
+            <div class="form-group"><input type="password" id="adminPass" placeholder="اختر رقماً سرياً لإعلانك (أو رقم الإدارة)"></div>
+
             <div class="form-group"><input type="text" id="adTitle" placeholder="عنوان الإعلان"></div>
            <div class="form-group"><label>اختر صورة الإعلان:</label><input type="file" id="adImgFile" accept="image/*"></div>
             <div class="form-group"><input type="tel" id="adPhone" placeholder="رقم واتساب المعلن"></div>
             <div class="form-group"><textarea id="adDesc" rows="2" placeholder="تفاصيل ووصف الإعلان"></textarea></div>
-            <div class="modal-btns">
-                <button class="srv-btn btn-wa" id="btnSaveAd" onclick="saveNewBanner()">نشر الإعلان</button>
+                     <div class="modal-btns">
+                <button class="srv-btn btn-wa" id="btnSaveAd" onclick="saveNewBanner()">نشر جديد</button>
+                <button class="srv-btn" style="background:#0284c7; color:white;" id="btnUpdateAd" onclick="updateCurrentBanner()">حفظ التعديل</button>
                 <button class="srv-btn" style="background:#ef4444; color:white;" onclick="deleteCurrentBanner()">حذف الحالي</button>
                 <button class="srv-btn btn-call" onclick="closeModals()">إغلاق</button>
             </div>
+
         </div>
     </div>
     <script>
@@ -209,6 +213,15 @@
         let profitAdShown = false;
         function triggerProfitAdOnce() { if (profitAdShown) return; profitAdShown = true; document.getElementById('profitAdBox').classList.add('show'); }
         function closeProfitAd() { document.getElementById('profitAdBox').classList.remove('show'); }
+                function normalizePass(val) {
+            return (val || "").toString().trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+        }
+        function isAuthorized(inputPass, ownerPass) {
+            const cleanInput = normalizePass(inputPass);
+            if (!cleanInput) return false;
+            return cleanInput === ADMIN_PASS || (ownerPass && cleanInput === normalizePass(ownerPass));
+        }
+
         function compressImageToBase64(file) {
             return new Promise((resolve) => {
                 if (!file) return resolve("");
@@ -377,10 +390,24 @@
             subSelect.innerHTML = subs.map(sub => `<option value="${sub}">${sub}</option>`).join('');
         }
         function openAddServiceModal() { updateModalSubcategories(); document.getElementById('addServiceModal').classList.add('open'); }
-        function openAdminAdModal() { document.getElementById('adminAdModal').classList.add('open'); }
+               function openAdminAdModal() {
+            if (banners.length > 0 && banners[bannerIdx]) {
+                const ad = banners[bannerIdx];
+                document.getElementById('adTitle').value = ad.title || '';
+                document.getElementById('adPhone').value = ad.phone || '';
+                document.getElementById('adDesc').value = ad.desc || '';
+            } else {
+                document.getElementById('adTitle').value = '';
+                document.getElementById('adPhone').value = '';
+                document.getElementById('adDesc').value = '';
+            }
+            document.getElementById('adminAdModal').classList.add('open');
+        }
+
         function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
-        async function submitNewService() {
-            if (document.getElementById('srvAdminPass').value !== ADMIN_PASS) return alert("كلمة مرور الإدارة غير صحيحة!");
+              async function submitNewService() {
+            const ownerPass = normalizePass(document.getElementById('srvAdminPass').value);
+            if (!ownerPass) return alert("يرجى كتابة رقم سري خاص بك لحماية نشاطك عند التعديل أو الحذف!");
             const name = document.getElementById('srvName').value.trim();
             const category = document.getElementById('srvCat').value;
             const subCategory = document.getElementById('srvSubCat').value;
@@ -389,47 +416,85 @@
             const fileInput = document.getElementById('srvImgFile');
             if (!name || !phone) return alert("يرجى إدخال اسم النشاط ورقم الهاتف.");
             const btn = document.getElementById('btnSaveSrv');
-            btn.textContent = "جاري الحفظ..."; btn.disabled = true;
+            btn.textContent = "جاري النشر..."; btn.disabled = true;
             try {
                 const image = fileInput.files && fileInput.files[0] ? await compressImageToBase64(fileInput.files[0]) : "";
                 await fetch(`${DB_URL}/services.json`, {
                     method: 'POST',
-                    body: JSON.stringify({ name, category, subCategory, phone, desc, image, ratingCount: 0, ratingTotal: 0, createdAt: Date.now() })
+                    body: JSON.stringify({ name, category, subCategory, phone, desc, image, ownerPass, ratingCount: 0, ratingTotal: 0, createdAt: Date.now() })
                 });
-                document.getElementById('srvName').value = ""; document.getElementById('srvPhone').value = ""; document.getElementById('srvDesc').value = ""; fileInput.value = "";
+                document.getElementById('srvAdminPass').value = ""; document.getElementById('srvName').value = ""; document.getElementById('srvPhone').value = ""; document.getElementById('srvDesc').value = ""; fileInput.value = "";
                 closeModals(); loadAllData();
-            } catch (e) { alert("حدث خطأ أثناء الحفظ."); }
+                alert("تم نشر نشاطك بنجاح! احتفظ برقمك السري لتتمكن من حذفه لاحقاً.");
+            } catch (e) { alert("حدث خطأ أثناء النشر."); }
             finally { btn.textContent = "حفظ ونشر"; btn.disabled = false; }
         }
         async function deleteService(id) {
-            if (prompt("أدخل كلمة مرور الإدارة لحذف هذا النشاط:") !== ADMIN_PASS) return alert("كلمة المرور غير صحيحة!");
+            const srv = allServices.find(item => item.id === id);
+            if (!srv) return;
+            const passInput = prompt("أدخل الرقم السري الخاص بصاحب هذا النشاط (أو رقم الإدارة) للحذف:");
+            if (passInput === null) return;
+            if (!isAuthorized(passInput, srv.ownerPass)) return alert("الرقم السري غير صحيح! لا يمكنك حذف نشاط لا يخصك.");
             if (!confirm("هل أنت متأكد من حذف هذا النشاط نهائياً؟")) return;
             await fetch(`${DB_URL}/services/${id}.json`, { method: 'DELETE' });
             loadAllData();
+            alert("تم حذف النشاط بنجاح.");
         }
         async function saveNewBanner() {
-            if (document.getElementById('adminPass').value !== ADMIN_PASS) return alert("كلمة المرور غير صحيحة!");
+            const ownerPass = normalizePass(document.getElementById('adminPass').value);
+            if (!ownerPass) return alert("يرجى كتابة رقم سري خاص بإعلانك لحمايته عند التعديل أو الحذف!");
             const title = document.getElementById('adTitle').value.trim();
             const phone = document.getElementById('adPhone').value.trim();
             const desc = document.getElementById('adDesc').value.trim();
             const fileInput = document.getElementById('adImgFile');
             if (!title || !fileInput.files || !fileInput.files[0]) return alert("يرجى كتابة عنوان الإعلان واختيار صورة.");
             const btn = document.getElementById('btnSaveAd');
-            btn.textContent = "جاري الرفع..."; btn.disabled = true;
+            btn.textContent = "جاري النشر..."; btn.disabled = true;
             try {
                 const image = await compressImageToBase64(fileInput.files[0]);
-                await fetch(`${DB_URL}/banners.json`, { method: 'POST', body: JSON.stringify({ title, image, phone, desc }) });
-                document.getElementById('adTitle').value = ""; document.getElementById('adPhone').value = ""; document.getElementById('adDesc').value = ""; fileInput.value = "";
+                await fetch(`${DB_URL}/banners.json`, { method: 'POST', body: JSON.stringify({ title, image, phone, desc, ownerPass }) });
+                document.getElementById('adminPass').value = ""; document.getElementById('adTitle').value = ""; document.getElementById('adPhone').value = ""; document.getElementById('adDesc').value = ""; fileInput.value = "";
                 closeModals(); loadAllData();
-            } catch (e) { alert("حدث خطأ أثناء رفع الإعلان."); }
-            finally { btn.textContent = "نشر الإعلان"; btn.disabled = false; }
+                alert("تم نشر إعلانك فوراً! احتفظ برقمك السري لتعديله أو حذفه لاحقاً.");
+            } catch (e) { alert("حدث خطأ أثناء نشر الإعلان."); }
+            finally { btn.textContent = "نشر جديد"; btn.disabled = false; }
+        }
+        async function updateCurrentBanner() {
+            if (!banners.length) return alert("لا يوجد إعلان حالي لتعديله، اضغط نشر جديد.");
+            const currentAd = banners[bannerIdx];
+            const passInput = document.getElementById('adminPass').value;
+            if (!isAuthorized(passInput, currentAd.ownerPass)) return alert("الرقم السري غير صحيح! لا يمكنك تعديل إعلان لا يخصك.");
+            const title = document.getElementById('adTitle').value.trim();
+            const phone = document.getElementById('adPhone').value.trim();
+            const desc = document.getElementById('adDesc').value.trim();
+            const fileInput = document.getElementById('adImgFile');
+            if (!title) return alert("يرجى كتابة عنوان الإعلان.");
+            const btn = document.getElementById('btnUpdateAd');
+            btn.textContent = "جاري التعديل..."; btn.disabled = true;
+            try {
+                const image = (fileInput.files && fileInput.files[0]) ? await compressImageToBase64(fileInput.files[0]) : (currentAd.image || "");
+                await fetch(`${DB_URL}/banners/${currentAd.id}.json`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ title, image, phone, desc })
+                });
+                document.getElementById('adminPass').value = ""; fileInput.value = "";
+                closeModals(); loadAllData();
+                alert("تم تعديل الإعلان بنجاح!");
+            } catch (e) { alert("حدث خطأ أثناء تعديل الإعلان."); }
+            finally { btn.textContent = "حفظ التعديل"; btn.disabled = false; }
         }
         async function deleteCurrentBanner() {
-            if (document.getElementById('adminPass').value !== ADMIN_PASS) return alert("كلمة المرور غير صحيحة!");
-            if (!banners.length || !confirm("حذف الإعلان المعروض حالياً؟")) return;
-            await fetch(`${DB_URL}/banners/${banners[bannerIdx].id}.json`, { method: "DELETE" });
+            if (!banners.length) return alert("لا يوجد إعلان لحذفه.");
+            const currentAd = banners[bannerIdx];
+            const passInput = document.getElementById('adminPass').value;
+            if (!isAuthorized(passInput, currentAd.ownerPass)) return alert("الرقم السري غير صحيح! لا يمكنك حذف إعلان لا يخصك.");
+            if (!confirm("هل أنت متأكد من حذف هذا الإعلان نهائياً؟")) return;
+            await fetch(`${DB_URL}/banners/${currentAd.id}.json`, { method: "DELETE" });
+            document.getElementById('adminPass').value = "";
             closeModals(); loadAllData();
+            alert("تم حذف الإعلان بنجاح.");
         }
+
         window.addEventListener('DOMContentLoaded', loadAllData);
     </script>
 </body>
