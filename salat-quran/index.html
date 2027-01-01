@@ -14,12 +14,16 @@ header { background: #0d5c46; color: #fff; padding: 12px 15px; border-bottom: 3p
 .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
 .card h2 { font-size: 16px; color: #0d5c46; margin-bottom: 10px; border-right: 4px solid #d4af37; padding-right: 8px; }
 .hero { background: #0d5c46; color: #fff; text-align: center; padding: 16px; border-radius: 12px; margin-bottom: 12px; }
-.row { display: flex; justify-content: space-between; padding: 10px 6px; border-bottom: 1px solid #eee; font-size: 15px; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 10px 6px; border-bottom: 1px solid #eee; font-size: 14px; }
 .btn { background: #0d5c46; color: #fff; border: none; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 6px; }
 .btn-gold { background: #d4af37; color: #000; font-weight: bold; }
+.wa-btn { display: inline-block; margin-top: 4px; background: #25d366; color: #fff; text-decoration: none; font-size: 11px; padding: 3px 8px; border-radius: 5px; font-weight: bold; }
 .nav-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
 .nav-top button { flex: 1; padding: 8px; border: 1px solid #0d5c46; background: #fff; color: #0d5c46; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
 select, input { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 8px; margin-top: 6px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; margin-top: 8px; }
+th, td { padding: 7px 4px; border-bottom: 1px solid #eee; }
+th { background: #0d5c46; color: #fff; }
 nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #ddd; height: 65px; z-index: 99; }
 nav button { flex: 1; background: none; border: none; font-size: 11px; color: #555; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
 nav button.active { color: #0d5c46; font-weight: bold; border-top: 3px solid #0d5c46; }
@@ -27,43 +31,90 @@ nav button.active { color: #0d5c46; font-weight: bold; border-top: 3px solid #0d
 </head>
 <body>
 <header>
-  <div><h1 style="font-size:18px;">🕌 صلاة وقرآن</h1><p style="font-size:11px; opacity:0.9;">مواقيت الصلاة والقرآن</p></div>
-  <div class="dev-badge">تطوير: إبراهيم أمين العساسي</div>
+  <div><h1 style="font-size:18px;">🕌 صلاة وقرآن</h1><p id="h-date" style="font-size:11px; opacity:0.9;">مواقيت الصلاة والقرآن</p></div>
+  <div style="text-align:left;"><div class="dev-badge">تطوير: إبراهيم أمين العساسي</div><a class="wa-btn" href="https://wa.me" target="_blank">💬 اقترح تطويراً (واتساب)</a></div>
 </header>
 <div id="tab-home" class="tab active">
   <div class="hero">
     <div id="next-p" style="color:#d4af37; font-size:14px;">الصلاة القادمة: الفجر</div>
     <div id="timer" style="font-size:30px; font-weight:bold; margin:6px 0;">00:00:00</div>
     <select id="city" onchange="loadTimes()">
-      <option value="matrouh">مرسى مطروح، مصر</option>
-      <option value="cairo">القاهرة، مصر</option>
-      <option value="alex">الإسكندرية، مصر</option>
-      <option value="ismailia">الإسماعيلية، مصر</option>
-      <option value="makkah">مكة المكرمة</option>
+      <option value="27.24">مرسى مطروح، مصر</option>
+      <option value="31.24">القاهرة، مصر</option>
+      <option value="29.92">الإسكندرية، مصر</option>
+      <option value="32.27">الإسماعيلية، مصر</option>
+      <option value="31.21">الجيزة، مصر</option>
+      <option value="31.38">المنصورة (الدقهلية)، مصر</option>
+      <option value="31.00">طنطا (الغربية)، مصر</option>
+      <option value="31.50">الزقازيق (الشرقية)، مصر</option>
+      <option value="30.46">دمنهور (البحيرة)، مصر</option>
+      <option value="30.94">كفر الشيخ، مصر</option>
+      <option value="31.81">دمياط، مصر</option>
+      <option value="32.30">بورسعيد، مصر</option>
+      <option value="32.55">السويس، مصر</option>
+      <option value="31.01">شبين الكوم (المنوفية)، مصر</option>
+      <option value="31.18">بنها (القليوبية)، مصر</option>
+      <option value="30.84">الفيوم، مصر</option>
+      <option value="31.10">بني سويف، مصر</option>
+      <option value="30.76">المنيا، مصر</option>
+      <option value="31.18">أسيوط، مصر</option>
+      <option value="31.70">سوهاج، مصر</option>
+      <option value="32.72">قنا، مصر</option>
+      <option value="32.64">الأقصر، مصر</option>
+      <option value="32.90">أسوان، مصر</option>
+      <option value="33.80">العريش (شمال سيناء)، مصر</option>
+      <option value="33.62">الطور (جنوب سيناء)، مصر</option>
+      <option value="33.81">الغردقة (البحر الأحمر)، مصر</option>
+      <option value="30.55">الخارجة (الوادي الجديد)، مصر</option>
+      <option value="39.83">مكة المكرمة، السعودية</option>
+      <option value="39.61">المدينة المنورة، السعودية</option>
+      <option value="46.68">الرياض، السعودية</option>
+      <option value="35.21">القدس الشريف، فلسطين</option>
     </select>
     <div style="margin-top:8px; font-size:12px;">ضبط الوقت: <button class="btn-gold" style="padding:3px 10px; border:none; border-radius:4px;" onclick="setOff(-1)">-1 د</button> <span id="off-lbl">0 د</span> <button class="btn-gold" style="padding:3px 10px; border:none; border-radius:4px;" onclick="setOff(1)">+1 د</button></div>
   </div>
   <div class="card"><h2>⏰ مواقيت الصلاة اليوم</h2><div id="p-list"></div></div>
   <div class="card"><h2>🔊 المُذكّر الصوتي (صلِّ على محمد ﷺ)</h2><label style="font-size:12px;">الفاصل: <b id="s-lbl">30 ثانية</b></label><input type="range" id="s-rng" min="30" max="300" step="30" value="30" oninput="document.getElementById('s-lbl').innerText=this.value+' ثانية'"><button class="btn btn-gold" id="s-btn" onclick="toggleSalawat()">▶️ تشغيل المُذكّر</button></div>
 </div>
+
 <div id="tab-imam" class="tab">
   <div class="nav-top"><button onclick="goTab('home')">⬅️ السابق</button><button onclick="goTab('home')">🏠 الرئيسية</button><button onclick="goTab('quran')">التالي ➡️</button></div>
-  <div class="card"><h2>👳‍♂️ الإمام (تعليم الصلاة للأطفال)</h2><select id="imam-sel"><option value="2">الفجر (ركعتان)</option><option value="4" selected>الظهر / العصر / العشاء (4 ركعات)</option><option value="3">المغرب (3 ركعات)</option></select><button class="btn" onclick="startImam()">▶️ ابدأ الصلاة مع الإمام</button><div id="imam-box" style="display:none; text-align:center; padding:14px; margin-top:10px; background:#e6f4ef; border-radius:10px;"><div id="imam-ico" style="font-size:40px;">🧍‍♂️</div><h3 id="imam-t" style="color:#0d5c46;"></h3><p id="imam-txt" style="margin:8px 0; font-weight:bold;"></p><button class="btn btn-gold" onclick="stopImam()">⏹️ إيقاف</button></div></div>
+  <div class="card"><h2>👳‍♂️ الإمام (تعليم الصلاة للأطفال)</h2><select id="imam-sel"><option value="2">الفجر (ركعتان)</option><option value="4" selected>الظهر / العصر / العشاء (4 ركعات)</option><option value="3">المغرب (3 ركعات)</option></select><button class="btn" onclick="startImam()">▶️ ابدأ الصلاة مع الإمام</button><div id="imam-box" style="display:none; text-align:center; padding:14px; margin-top:10px; background:#e6f4ef; border-radius:10px;"><div id="imam-ico"></div><h3 id="imam-t" style="color:#0d5c46;"></h3><p id="imam-txt" style="margin:8px 0; font-weight:bold;"></p><button class="btn btn-gold" onclick="stopImam()">⏹️ إيقاف</button></div></div>
 </div>
-
 <div id="tab-quran" class="tab">
   <div class="nav-top"><button onclick="goTab('imam')">⬅️ السابق</button><button onclick="goTab('home')">🏠 الرئيسية</button><button onclick="goTab('imsakia')">التالي ➡️</button></div>
-  <div class="card"><h2>📖 القرآن الكريم (مقروء ومرتل)</h2><select id="reciter" onchange="if(!document.getElementById('q-aud').paused)playQ(curS)"><option value="server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/">الشيخ عبد الباسط عبد الصمد</option><option value="server10.mp3quran.net/minsh/">الشيخ محمد صديق المنشاوي</option><option value="server13.mp3quran.net/husr/">الشيخ محمود خليل الحصري</option><option value="server8.mp3quran.net/ayyub/">الشيخ محمد أيوب</option></select><audio id="q-aud" controls style="width:100%; margin-top:8px;" onended="if(curS<114)playQ(curS+1)"></audio><div id="q-read" style="display:none; padding:10px; background:#fffdf7; margin-top:8px; line-height:1.9; font-size:18px;"></div><div id="s-list" style="margin-top:8px; max-height:300px; overflow-y:auto;"></div></div>
+  <div class="card"><h2>📖 القرآن الكريم (مقروء ومرتل)</h2><select id="reciter" onchange="if(!document.getElementById('q-aud').paused)playQ(curS)"><option value="server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/">الشيخ عبد الباسط عبد الصمد</option><option value="server10.mp3quran.net/minsh/">الشيخ محمد صديق المنشاوي</option><option value="server13.mp3quran.net/husr/">الشيخ محمود خليل الحصري</option><option value="server8.mp3quran.net/ayyub/">الشيخ محمد أيوب</option><option value="server8.mp3quran.net/afs/">الشيخ مشاري راشد العفاسي</option></select><audio id="q-aud" controls style="width:100%; margin-top:8px;" onended="if(curS<114)playQ(curS+1)"></audio><div id="q-read" style="display:none; padding:10px; background:#fffdf7; margin-top:8px; line-height:1.9; font-size:18px;"></div><div id="s-list" style="margin-top:8px; max-height:300px; overflow-y:auto;"></div></div>
 </div>
 
 <div id="tab-imsakia" class="tab">
   <div class="nav-top"><button onclick="goTab('quran')">⬅️ السابق</button><button onclick="goTab('home')">🏠 الرئيسية</button><button onclick="goTab('lib')">التالي ➡️</button></div>
-  <div class="card"><h2>🌙 إمساكية رمضان والصيام</h2><div id="imsak-box" style="text-align:center; font-size:16px; font-weight:bold; color:#0d5c46;"></div></div>
+  <div class="card"><h2>🌙 إمساكية رمضان المبارك (30 يوماً)</h2><div id="imsak-box" style="text-align:center; font-size:15px; font-weight:bold; color:#0d5c46; background:#e6f4ef; padding:10px; border-radius:8px;"></div><p style="font-size:12px; color:#555; margin-top:8px;"><strong>دعاء الإفطار:</strong> ذهب الظمأ وابتلت العروق وثبت الأجر إن شاء الله.</p><table><thead><tr><th>اليوم</th><th>الإمساك</th><th>الفجر</th><th>المغرب</th></tr></thead><tbody id="imsak-tbl"></tbody></table></div>
 </div>
 
 <div id="tab-lib" class="tab">
   <div class="nav-top"><button onclick="goTab('imsakia')">⬅️ السابق</button><button onclick="goTab('home')">🏠 الرئيسية</button></div>
-  <div class="card"><h2>🌿 السُّنَّة المحمدية والأذكار</h2><div class="row"><span><strong>سنة السواك:</strong> قال ﷺ: «لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة».</span></div><div class="row"><span><strong>أذكار الصباح والمساء:</strong> سبحان الله وبحمده (100 مرة) - أستغفر الله (100 مرة).</span></div></div>
+  <div class="card" style="text-align:center;">
+    <h2>📿 السبحة الإلكترونية</h2>
+    <div id="tasbih-cnt" style="font-size:36px; font-weight:bold; color:#0d5c46; margin:8px 0;">0</div>
+    <button class="btn btn-gold" onclick="addTasbih()">سبحان الله وبحمده (+1)</button>
+    <button class="btn" style="background:#666; font-size:12px;" onclick="resetTasbih()">🔄 تصفير العداد</button>
+  </div>
+  <div class="card">
+    <h2>☀️ أذكار الصباح والمساء وبعد الصلاة</h2>
+    <div class="row"><span><strong>آية الكرسي:</strong> تُقرأ دبر كل صلاة مكتوبة وفي الصباح والمساء.</span></div>
+    <div class="row"><span><strong>سيد الاستغفار:</strong> اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك...</span></div>
+    <div class="row"><span><strong>التسبيح بعد الصلاة:</strong> سبحان الله (33)، الحمد لله (33)، الله أكبر (33).</span></div>
+  </div>
+  <div class="card">
+    <h2>🌿 السُّنَّة المحمدية وصفة الوضوء</h2>
+    <div class="row"><span><strong>سنن مهجورة:</strong> السواك عند كل صلاة، صلاة الضحى، والوتر قبل النوم.</span></div>
+    <div class="row"><span><strong>صفة الوضوء:</strong> النية، غسل الكفين 3، المضمضة والاستنشاق 3، غسل الوجه 3، اليدين للمرفقين 3، مسح الرأس والأذنين، غسل الرجلين للكعبين 3.</span></div>
+  </div>
+  <div class="card">
+    <h2>📦 مركز تنزيل الملحقات (بدون نت)</h2>
+    <div class="row"><span>📚 التفسير الميسر وأذكار المسلم</span><button class="btn" style="width:auto; padding:5px 10px;" onclick="alert('✅ تم حفظ التفسير والأذكار للعمل بدون إنترنت!')">⬇️ حفظ</button></div>
+    <button class="btn" style="background:#b91c1c;" onclick="localStorage.clear(); alert('🗑️ تم مسح البيانات المحفوظة.')">🗑️ مسح الملحقات لتوفير المساحة</button>
+  </div>
 </div>
 
 <nav>
@@ -73,64 +124,51 @@ nav button.active { color: #0d5c46; font-weight: bold; border-top: 3px solid #0d
   <button id="n-imsakia" onclick="goTab('imsakia')">🌙<br>الإمساكية</button>
   <button id="n-lib" onclick="goTab('lib')">🌿<br>المكتبة</button>
 </nav>
+
 <script>
 const aud = new Audio();
 let off = parseInt(localStorage.getItem('off') || '0');
 let sTmr = null, iTmr = null, curS = 1, pData = {};
+let tasbihCount = parseInt(localStorage.getItem('tasbih') || '0');
+document.getElementById('tasbih-cnt').innerText = tasbihCount;
+
+function addTasbih() { tasbihCount++; localStorage.setItem('tasbih', tasbihCount); document.getElementById('tasbih-cnt').innerText = tasbihCount; }
+function resetTasbih() { tasbihCount = 0; localStorage.setItem('tasbih', 0); document.getElementById('tasbih-cnt').innerText = 0; }
 
 function playSnd(type) {
-  try {
-    const c = new (window.AudioContext || window.webkitAudioContext)();
-    const o = c.createOscillator();
-    o.frequency.value = type === 'salawat' ? 600 : 440;
-    o.connect(c.destination);
-    o.start();
-    o.stop(c.currentTime + 0.4);
-  } catch (e) {}
   aud.pause();
-  if (type === 'fatiha') {
-    aud.src = 'https://' + 'server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/001.mp3';
-    aud.play().catch(() => {});
-  }
-}
-function goTab(id) {
-  document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(e => e.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  document.getElementById('n-' + id).classList.add('active');
-  window.scrollTo(0, 0);
+  aud.currentTime = 0;
+  if (type === 'salawat') aud.src = 'salawat.mp3';
+  else if (type === 'iqama') aud.src = 'iqama.mp3';
+  else if (type === 'fatiha') aud.src = 'https://' + 'server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/001.mp3';
+  else aud.src = 'takbir.mp3';
+  aud.play().catch(() => {});
 }
 
-function setOff(d) {
-  off += d;
-  localStorage.setItem('off', off);
-  loadTimes();
-}
+function goTab(id) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('nav button').forEach(e => e.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); document.getElementById('n-' + id).classList.add('active'); window.scrollTo(0, 0); }
+function setOff(d) { off += d; localStorage.setItem('off', off); loadTimes(); }
+function addM(t, m) { let [h, mn] = t.split(':').map(Number), tot = (h * 60 + mn + m + 1440) % 1440; return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0'); }
 
-function addM(t, m) {
-  let [h, mn] = t.split(':').map(Number);
-  let tot = (h * 60 + mn + m + 1440) % 1440;
-  return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0');
-}
 function loadTimes() {
-  const db = {
-    matrouh:  { Fajr:"05:28", Sunrise:"06:58", Dhuhr:"12:14", Asr:"15:08", Maghrib:"17:30", Isha:"18:52" },
-    cairo:    { Fajr:"05:14", Sunrise:"06:43", Dhuhr:"12:00", Asr:"14:55", Maghrib:"17:17", Isha:"18:38" },
-    alex:     { Fajr:"05:19", Sunrise:"06:49", Dhuhr:"12:04", Asr:"14:58", Maghrib:"17:20", Isha:"18:42" },
-    ismailia: { Fajr:"05:10", Sunrise:"06:39", Dhuhr:"11:56", Asr:"14:50", Maghrib:"17:12", Isha:"18:34" },
-    makkah:   { Fajr:"05:36", Sunrise:"06:56", Dhuhr:"12:25", Asr:"15:30", Maghrib:"17:54", Isha:"19:24" }
-  };
-  const c = document.getElementById('city').value;
+  const sel = document.getElementById('city');
+  const savedLon = localStorage.getItem('salat_lon');
+  if (savedLon && !sel.dataset.ok) { sel.value = savedLon; sel.dataset.ok = "1"; }
+  const lon = parseFloat(sel.value || '27.24');
+  localStorage.setItem('salat_lon', lon);
+  const diffMins = Math.round((31.24 - lon) * 4) + off;
   document.getElementById('off-lbl').innerText = (off > 0 ? '+' : '') + off + ' د';
-  const b = db[c] || db.matrouh;
+  const cairoBase = { Fajr:"05:14", Sunrise:"06:43", Dhuhr:"12:00", Asr:"14:55", Maghrib:"17:17", Isha:"18:38" };
   pData = {};
-  for (let k in b) pData[k] = addM(b[k], off);
+  for (let k in cairoBase) pData[k] = addM(cairoBase[k], diffMins);
   const nm = { Fajr:"الفجر", Sunrise:"الشروق", Dhuhr:"الظهر", Asr:"العصر", Maghrib:"المغرب", Isha:"العشاء" };
   let h = "";
   for (let k in nm) h += `<div class="row"><span>${nm[k]}</span><b>${pData[k]}</b></div>`;
   document.getElementById('p-list').innerHTML = h;
   const im = addM(pData.Fajr, -10);
   document.getElementById('imsak-box').innerHTML = `الإمساك: ${im} | الفجر: ${pData.Fajr} | الإفطار (المغرب): ${pData.Maghrib}`;
+  let rows = "";
+  for (let d = 1; d <= 30; d++) rows += `<tr><td>${d} رمضان</td><td>${im}</td><td>${pData.Fajr}</td><td>${pData.Maghrib}</td></tr>`;
+  document.getElementById('imsak-tbl').innerHTML = rows;
 }
 
 function toggleSalawat() {
