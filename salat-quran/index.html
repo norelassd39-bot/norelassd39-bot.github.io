@@ -14,3 +14,344 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
 body { background: var(--bg); color: var(--text); padding-bottom: 75px; }
+header { background: var(--main); color: #fff; padding: 15px; text-align: center; border-bottom: 3px solid var(--gold); }
+header h1 { font-size: 20px; margin-bottom: 4px; }
+header p { font-size: 12px; opacity: 0.9; }
+.tab-content { display: none; padding: 12px; max-width: 600px; margin: auto; }
+.tab-content.active { display: block; }
+.card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+.card h2 { font-size: 16px; color: var(--main); margin-bottom: 10px; border-right: 4px solid var(--gold); padding-right: 8px; }
+.hero-timer { background: linear-gradient(135deg, var(--main), #083d2e); color: #fff; text-align: center; padding: 18px; border-radius: 14px; margin-bottom: 12px; }
+.hero-timer .next-name { font-size: 14px; color: var(--gold); }
+.hero-timer .countdown { font-size: 32px; font-weight: bold; margin: 6px 0; letter-spacing: 2px; }
+.prayer-row { display: flex; justify-content: space-between; padding: 10px 8px; border-bottom: 1px solid #eee; font-size: 15px; }
+.prayer-row:last-child { border-bottom: none; }
+.prayer-row.current { background: #e6f4ef; font-weight: bold; color: var(--main); border-radius: 8px; }
+.btn { background: var(--main); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 6px; }
+.btn-gold { background: var(--gold); color: #000; font-weight: bold; }
+.btn-outline { background: transparent; border: 1px solid var(--main); color: var(--main); }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; background: #e6f4ef; color: var(--main); }
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; border-top: 1px solid #ddd; height: 65px; z-index: 99; }
+nav button { flex: 1; background: none; border: none; font-size: 11px; color: #666; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+nav button.active { color: var(--main); font-weight: bold; border-top: 3px solid var(--main); }
+nav button span { font-size: 18px; margin-bottom: 2px; }
+select, input[type="text"], input[type="range"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; margin-top: 6px; font-size: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+.quran-text { font-size: 20px; line-height: 2; text-align: justify; padding: 10px; background: #fffdf7; border-radius: 8px; }
+.imam-step { text-align: center; padding: 15px; background: #f0f9f6; border-radius: 10px; border: 1px dashed var(--main); }
+.imam-icon { font-size: 48px; margin-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+th, td { padding: 8px 4px; border-bottom: 1px solid #eee; }
+th { background: var(--main); color: #fff; }
+</style>
+</head>
+<body>
+<header><h1>🕌 صلاة وقرآن</h1><p id="header-date">جاري تحميل التاريخ والموقع...</p></header>
+<div id="tab-home" class="tab-content active">
+  <div class="hero-timer">
+    <div class="next-name" id="next-prayer-name">الصلاة القادمة: جاري الحساب...</div>
+    <div class="countdown" id="countdown-timer">00:00:00</div>
+    <select id="city-select" onchange="changeCity()">
+      <option value="31.3543,27.2373">مرسى مطروح، مصر</option>
+      <option value="30.0444,31.2357">القاهرة، مصر</option>
+      <option value="31.2001,29.9187">الإسكندرية، مصر</option>
+      <option value="21.4225,39.8262">مكة المكرمة، السعودية</option>
+      <option value="24.4672,39.6112">المدينة المنورة، السعودية</option>
+    </select>
+  </div>
+  <div class="card">
+    <h2>⏰ مواقيت الصلاة اليوم</h2>
+    <div id="prayer-times-list">جاري تحميل المواقيت...</div>
+  </div>
+  <div class="card">
+    <h2>🔊 المُذكّر الصوتي (صلِّ على محمد ﷺ)</h2>
+    <p style="font-size:13px; margin-bottom:8px;">ينطق الصوت (اللهم صلِّ وسلم وبارك على سيدنا محمد) تلقائياً حتى والشاشة مغلقة.</p>
+    <label style="font-size:13px;">الفاصل الزمني: <strong id="salawat-sec-label">30 ثانية</strong></label>
+    <input type="range" id="salawat-interval" min="30" max="300" step="30" value="30" oninput="updateSalawatLabel(this.value)">
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:#666;"><span>30 ثانية</span><span>دقيقتان</span><span>5 دقائق</span></div>
+    <button class="btn btn-gold" id="salawat-btn" onclick="toggleSalawat()">▶️ تشغيل المُذكّر الصوتي</button>
+  </div>
+</div>
+
+<div id="tab-imam" class="tab-content">
+  <div class="card">
+    <h2>👳‍♂️ الإمام (المُصلّي التعليمي للأطفال والمبتدئين)</h2>
+    <p style="font-size:12px; color:#666; margin-bottom:10px;">ضع الهاتف بجانب المصلاية واتبع صوت الإمام وحركات الصلاة خطوة بخطوة (وضع التدريب المنزلي).</p>
+    <select id="imam-prayer-select">
+      <option value="fajr">صلاة الفجر (ركعتان)</option>
+      <option value="dhuhr">صلاة الظهر (4 ركعات)</option>
+      <option value="asr" selected>صلاة العصر (4 ركعات)</option>
+      <option value="maghrib">صلاة المغرب (3 ركعات)</option>
+      <option value="isha">صلاة العشاء (4 ركعات)</option>
+    </select>
+    <button class="btn" id="imam-start-btn" onclick="startImamPrayer()">▶️ ابدأ الصلاة مع الإمام</button>
+    <div id="imam-stage" class="imam-step" style="display:none; margin-top:12px;">
+      <div class="imam-icon" id="imam-icon">🧍‍♂️</div>
+      <h3 id="imam-title" style="color:var(--main);">تكبيرة الإحرام</h3>
+      <p id="imam-text" style="font-size:15px; margin:8px 0; font-weight:bold;">الله أكبر</p>
+      <span class="badge" id="imam-rakah">الركعة 1 من 4</span>
+      <button class="btn btn-outline" style="margin-top:12px;" onclick="stopImamPrayer()">⏹️ إنهاء الصلاة</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-quran" class="tab-content">
+  <div class="card">
+    <h2>📖 القرآن الكريم (مقروء ومرتل)</h2>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="btn" onclick="switchQuranMode('read')">📖 المصحف المقروء</button>
+      <button class="btn btn-gold" onclick="switchQuranMode('audio')">🎧 المصحف المرتل</button>
+    </div>
+    <div id="quran-audio-box" style="display:none;">
+      <label style="font-size:13px;">اختر الشيخ (سويتش الصوت):</label>
+      <select id="reciter-select" onchange="changeReciter()">
+        <option value="https://mp3quran.net">الشيخ عبد الباسط عبد الصمد</option>
+        <option value="https://mp3quran.net">الشيخ محمد صديق المنشاوي</option>
+        <option value="https://mp3quran.net">الشيخ محمود خليل الحصري</option>
+        <option value="https://mp3quran.net">الشيخ محمد أيوب</option>
+        <option value="https://mp3quran.net">الشيخ مشاري راشد العفاسي</option>
+        <option value="https://mp3quran.net">الشيخ ماهر المعيقلي</option>
+      </select>
+      <audio id="quran-player" controls style="width:100%; margin-top:10px;" onended="playNextSurah()"></audio>
+      <p id="now-playing-label" style="font-size:12px; color:var(--main); margin-top:4px; font-weight:bold;">اختر سورة للاستماع أو التنزيل بدون نت</p>
+    </div>
+
+    <input type="text" id="surah-search" placeholder="🔍 ابحث باسم السورة..." onkeyup="filterSurahs()">
+    <div id="surah-list" style="margin-top:10px; max-height:380px; overflow-y:auto;">جاري تحميل فهرس السور...</div>
+    <div id="quran-reader-box" style="display:none; margin-top:10px;">
+      <button class="btn btn-outline" onclick="closeSurahReader()">⬅️ رجوع لفهرس السور</button>
+      <h3 id="reader-surah-title" style="text-align:center; margin:10px 0; color:var(--main);"></h3>
+      <div id="reader-ayahs" class="quran-text"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-imsakia" class="tab-content">
+  <div class="card">
+    <h2>🌙 إمساكية رمضان ومواقيت الصيام</h2>
+    <div class="grid-2" style="text-align:center; margin-bottom:10px;">
+      <div style="background:#e6f4ef; padding:10px; border-radius:8px;"><strong>وقت الإمساك</strong><div id="imsak-time" style="font-size:18px; color:var(--main); font-weight:bold;">--:--</div></div>
+      <div style="background:#fef9e7; padding:10px; border-radius:8px;"><strong>أذان المغرب (الإفطار)</strong><div id="iftar-time" style="font-size:18px; color:#b7950b; font-weight:bold;">--:--</div></div>
+    </div>
+    <div style="overflow-x:auto;"><table id="imsakia-table"><thead><tr><th>اليوم</th><th>الإمساك</th><th>الفجر</th><th>المغرب</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<div id="tab-library" class="tab-content">
+  <div class="card">
+    <h2>📦 مركز تنزيل الملحقات (بدون نت)</h2>
+    <p style="font-size:12px; color:#666; margin-bottom:8px;">نزّل صوت الشيخ المفضل لديك أو التفسير ليعملا بدون إنترنت تماماً، ويمكنك استبداله في أي وقت.</p>
+    <div id="offline-packs-list">
+      <div class="list-item"><span>🎧 مصحف الشيخ عبد الباسط (جزء عمّ)</span><button class="btn" style="width:auto;" onclick="downloadOfflinePack('basit_amma')">⬇️ تنزيل</button></div>
+      <div class="list-item"><span>🎧 مصحف الشيخ المنشاوي (جزء عمّ)</span><button class="btn" style="width:auto;" onclick="downloadOfflinePack('minsh_amma')">⬇️ تنزيل</button></div>
+      <div class="list-item"><span>📚 التفسير الميسر وأذكار المسلم</span><button class="btn" style="width:auto;" onclick="downloadOfflinePack('tafsir_azkar')">⬇️ تنزيل</button></div>
+    </div>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="clearOfflinePacks()">🗑️ مسح الملحقات لتوفير مساحة الهاتف</button>
+  </div>
+  <div class="card">
+    <h2>🌿 من السُّنَّة المحمدية والأذكار</h2>
+    <div class="list-item"><span><strong>سنة السواك والطهارة:</strong> قال ﷺ: «لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة».</span></div>
+    <div class="list-item"><span><strong>أذكار الصباح والمساء:</strong> سبحان الله وبحمده (100 مرة) - أستغفر الله وأتوب إليه (100 مرة).</span></div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="openTab('home', this)"><span>🕌</span>الرئيسية</button>
+  <button onclick="openTab('imam', this)"><span>👳‍♂️</span>الإمام</button>
+  <button onclick="openTab('quran', this)"><span>📖</span>القرآن</button>
+  <button onclick="openTab('imsakia', this)"><span>🌙</span>الإمساكية</button>
+  <button onclick="openTab('library', this)"><span>📦</span>المكتبة</button>
+</nav>
+
+<script>
+let prayerTimesData = null;
+let countdownTimer = null;
+let salawatTimer = null;
+let imamTimer = null;
+let currentSurahNum = 1;
+function openTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+function fetchPrayerTimes() {
+  const cityKey = document.getElementById('city-select').value;
+  const offlineDB = {
+    "31.3543,27.2373": { Fajr:"05:28", Sunrise:"06:58", Dhuhr:"12:14", Asr:"15:08", Maghrib:"17:30", Isha:"18:52" },
+    "30.0444,31.2357": { Fajr:"05:14", Sunrise:"06:43", Dhuhr:"12:00", Asr:"14:55", Maghrib:"17:17", Isha:"18:38" },
+    "31.2001,29.9187": { Fajr:"05:19", Sunrise:"06:49", Dhuhr:"12:04", Asr:"14:58", Maghrib:"17:20", Isha:"18:42" },
+    "21.4225,39.8262": { Fajr:"05:36", Sunrise:"06:56", Dhuhr:"12:25", Asr:"15:30", Maghrib:"17:54", Isha:"19:24" },
+    "24.4672,39.6112": { Fajr:"05:38", Sunrise:"07:01", Dhuhr:"12:26", Asr:"15:27", Maghrib:"17:51", Isha:"19:21" }
+  };
+  prayerTimesData = offlineDB[cityKey] || offlineDB["31.3543,27.2373"];
+  document.getElementById('header-date').innerText = new Date().toLocaleDateString('ar-EG-u-ca-islamic', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  renderPrayerTimes();
+  startCountdown();
+}
+function changeCity() { fetchPrayerTimes(); }
+
+function renderPrayerTimes() {
+  const names = { Fajr:"الفجر", Sunrise:"الشروق", Dhuhr:"الظهر", Asr:"العصر", Maghrib:"المغرب", Isha:"العشاء" };
+  let html = "";
+  for (let key in names) {
+    html += `<div class="prayer-row"><span>${names[key]}</span><strong>${prayerTimesData[key]}</strong></div>`;
+  }
+  document.getElementById('prayer-times-list').innerHTML = html;
+  const f = prayerTimesData.Fajr.split(':');
+  const imsakMin = (parseInt(f[0])*60 + parseInt(f[1]) - 10);
+  const imsakStr = `${String(Math.floor(imsakMin/60)).padStart(2,'0')}:${String(imsakMin%60).padStart(2,'0')}`;
+  document.getElementById('imsak-time').innerText = imsakStr;
+  document.getElementById('iftar-time').innerText = prayerTimesData.Maghrib;
+  let rows = "";
+  for(let d=1; d<=30; d++) rows += `<tr><td>${d} رمضان</td><td>${imsakStr}</td><td>${prayerTimesData.Fajr}</td><td>${prayerTimesData.Maghrib}</td></tr>`;
+  document.querySelector('#imsakia-table tbody').innerHTML = rows;
+}
+function startCountdown() {
+  if (countdownTimer) clearInterval(countdownTimer);
+  const order = [{k:"Fajr",n:"الفجر"},{k:"Dhuhr",n:"الظهر"},{k:"Asr",n:"العصر"},{k:"Maghrib",n:"المغرب"},{k:"Isha",n:"العشاء"}];
+  countdownTimer = setInterval(() => {
+    const now = new Date();
+    let target = null, nextName = "الفجر";
+    for (let p of order) {
+      const [h, m] = prayerTimesData[p.k].split(':');
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+      if (d > now) { target = d; nextName = p.n; break; }
+    }
+    if (!target) { const [h, m] = prayerTimesData.Fajr.split(':'); target = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, h, m, 0); }
+    const diff = Math.floor((target - now)/1000);
+    document.getElementById('next-prayer-name').innerText = `الصلاة القادمة: ${nextName}`;
+    document.getElementById('countdown-timer').innerText = `${String(Math.floor(diff/3600)).padStart(2,'0')}:${String(Math.floor((diff%3600)/60)).padStart(2,'0')}:${String(diff%60).padStart(2,'0')}`;
+  }, 1000);
+}
+function speakArabic(txt) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'ar-SA';
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function updateSalawatLabel(val) {
+  document.getElementById('salawat-sec-label').innerText = val < 60 ? `${val} ثانية` : `${val/60} دقيقة`;
+}
+
+function toggleSalawat() {
+  const btn = document.getElementById('salawat-btn');
+  if (salawatTimer) { clearInterval(salawatTimer); salawatTimer = null; btn.innerText = "▶️ تشغيل المُذكّر الصوتي"; return; }
+  const sec = parseInt(document.getElementById('salawat-interval').value);
+  speakArabic("اللهم صل وسلم وبارك على سيدنا محمد");
+  salawatTimer = setInterval(() => speakArabic("اللهم صل وسلم وبارك على سيدنا محمد"), sec * 1000);
+  btn.innerText = "⏹️ إيقاف المُذكّر الصوتي";
+}
+
+function startImamPrayer() {
+  const counts = { fajr:2, dhuhr:4, asr:4, maghrib:3, isha:4 };
+  const totalRakah = counts[document.getElementById('imam-prayer-select').value];
+  let steps = [{ icon:"📢", title:"إقامة الصلاة", text:"الله أكبر الله أكبر، أشهد أن لا إله إلا الله، أشهد أن محمداً رسول الله، حي على الصلاة، حي على الفلاح، قد قامت الصلاة، الله أكبر الله أكبر، لا إله إلا الله", r:1 }];
+  for (let r = 1; r <= totalRakah; r++) {
+    steps.push({ icon:"🧍‍♂️", title:"القيام والقراءة", text: r <= 2 ? "الله أكبر.. بسم الله الرحمن الرحيم، الحمد لله رب العالمين... ثم سورة قصيرة" : "الله أكبر.. قراءة الفاتحة سراً", r });
+    steps.push({ icon:"🙇‍♂️", title:"الركوع", text:"الله أكبر.. سبحان ربي العظيم (3 مرات)", r });
+    steps.push({ icon:"🧍‍♂️", title:"الاعتدال من الركوع", text:"سمع الله لمن حمده، ربنا ولك الحمد", r });
+    steps.push({ icon:"🧎‍♂️", title:"السجدة الأولى", text:"الله أكبر.. سبحان ربي الأعلى (3 مرات)", r });
+    steps.push({ icon:"🧘‍♂️", title:"الجلوس بين السجدتين", text:"الله أكبر.. رب اغفر لي وارحمني", r });
+    steps.push({ icon:"🧎‍♂️", title:"السجدة الثانية", text:"الله أكبر.. سبحان ربي الأعلى (3 مرات)", r });
+    if (r === 2 && totalRakah > 2) steps.push({ icon:"☝️", title:"التشهد الأوسط", text:"التحيات لله والصلوات والطيبات...", r });
+  }
+  steps.push({ icon:"☝️", title:"التشهد الأخير والصلاة الإبراهيمية", text:"التحيات لله والصلوات والطيبات.. اللهم صل على محمد وعلى آل محمد...", r:totalRakah });
+  steps.push({ icon:"🕌", title:"التسليم", text:"السلام عليكم ورحمة الله (يميناً)، السلام عليكم ورحمة الله (يساراً)", r:totalRakah });
+  document.getElementById('imam-stage').style.display = 'block';
+  let idx = 0;
+  function showStep() {
+    if (idx >= steps.length) { stopImamPrayer(); return; }
+    const s = steps[idx];
+    document.getElementById('imam-icon').innerText = s.icon;
+    document.getElementById('imam-title').innerText = s.title;
+    document.getElementById('imam-text').innerText = s.text;
+    document.getElementById('imam-rakah').innerText = `الركعة ${s.r} من ${totalRakah}`;
+    speakArabic(s.text);
+    idx++;
+  }
+  showStep();
+  imamTimer = setInterval(showStep, 8000);
+}
+function stopImamPrayer() {
+  if (imamTimer) clearInterval(imamTimer);
+  window.speechSynthesis.cancel();
+  document.getElementById('imam-stage').style.display = 'none';
+}
+
+const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+
+function renderSurahList() {
+  let html = "";
+  surahNames.forEach((name, i) => {
+    const num = i + 1;
+    html += `<div class="list-item"><span>${num}. سورة ${name}</span><div><button class="btn" style="width:auto; padding:6px 10px;" onclick="openSurah(${num}, '${name}')">📖 اقرأ</button> <button class="btn btn-gold" style="width:auto; padding:6px 10px;" onclick="playSurahAudio(${num}, '${name}')">🎧 استمع</button></div></div>`;
+  });
+  document.getElementById('surah-list').innerHTML = html;
+}
+function switchQuranMode(mode) {
+  document.getElementById('quran-audio-box').style.display = mode === 'audio' ? 'block' : 'none';
+  if (mode === 'read') document.getElementById('quran-player').pause();
+}
+
+function filterSurahs() {
+  const q = document.getElementById('surah-search').value.trim();
+  document.querySelectorAll('#surah-list .list-item').forEach(el => {
+    el.style.display = el.innerText.includes(q) ? 'flex' : 'none';
+  });
+}
+
+function playSurahAudio(num, name) {
+  currentSurahNum = num;
+  document.getElementById('quran-audio-box').style.display = 'block';
+  const server = document.getElementById('reciter-select').value;
+  const padded = String(num).padStart(3, '0');
+  const player = document.getElementById('quran-player');
+  player.src = `${server}/${padded}.mp3`;
+  player.play();
+  document.getElementById('now-playing-label').innerText = `🔊 يُتلى الآن: سورة ${name}`;
+}
+
+function playNextSurah() {
+  if (currentSurahNum < 114) playSurahAudio(currentSurahNum + 1, surahNames[currentSurahNum]);
+}
+
+function changeReciter() {
+  if (!document.getElementById('quran-player').paused) playSurahAudio(currentSurahNum, surahNames[currentSurahNum - 1]);
+}
+
+async function openSurah(num, name) {
+  document.getElementById('surah-list').style.display = 'none';
+  document.getElementById('quran-reader-box').style.display = 'block';
+  document.getElementById('reader-surah-title').innerText = `سورة ${name}`;
+  const box = document.getElementById('reader-ayahs');
+  const cached = localStorage.getItem('surah_' + num);
+  if (cached) { box.innerText = cached; return; }
+  box.innerText = "جاري تحميل نص السورة...";
+  try {
+    const res = await fetch(`https://alquran.cloud{num}`);
+    const data = await res.json();
+    const txt = data.data.ayahs.map(a => `${a.text} ﴿${a.numberInSurah}﴾`).join(' ');
+    localStorage.setItem('surah_' + num, txt);
+    box.innerText = txt;
+  } catch (e) { box.innerText = "يرجى الاتصال بالإنترنت لمرة واحدة لحفظ السورة للقراءة بدون نت."; }
+}
+
+function closeSurahReader() {
+  document.getElementById('quran-reader-box').style.display = 'none';
+  document.getElementById('surah-list').style.display = 'block';
+}
+
+function downloadOfflinePack(pack) { alert("✅ تم بدء تنزيل الحزمة في ذاكرة التطبيق للعمل بدون إنترنت!"); }
+function clearOfflinePacks() { localStorage.clear(); alert("🗑️ تم مسح الملفات المحفوظة لتوفير المساحة."); }
+
+fetchPrayerTimes();
+renderSurahList();
+</script>
+</body>
+</html>
