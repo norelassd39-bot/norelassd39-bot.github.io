@@ -135,15 +135,23 @@ document.getElementById('tasbih-cnt').innerText = tasbihCount;
 function addTasbih() { tasbihCount++; localStorage.setItem('tasbih', tasbihCount); document.getElementById('tasbih-cnt').innerText = tasbihCount; }
 function resetTasbih() { tasbihCount = 0; localStorage.setItem('tasbih', 0); document.getElementById('tasbih-cnt').innerText = 0; }
 
-function playSnd(type) {
+function playSnd(type, onDone) {
   aud.pause();
   aud.currentTime = 0;
-  if (type === 'salawat') aud.src = 'salawat.mp3';
-  else if (type === 'iqama') aud.src = 'iqama.mp3';
-  else if (type === 'fatiha') aud.src = 'https://' + 'server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/001.mp3';
-  else aud.src = 'takbir.mp3';
-  aud.play().catch(() => {});
+  aud.onended = onDone || null;
+  aud.onerror = () => { if (onDone) setTimeout(onDone, 3000); };
+  if (type === 'salawat') {
+    aud.src = 'https://' + 'https://everyayah.com';
+  } else if (type === 'fatiha') {
+    aud.src = 'https://' + 'server13.mp3quran.net/husr/001.mp3';
+  } else if (type === 'ikhlas') {
+    aud.src = 'https://' + 'server13.mp3quran.net/husr/112.mp3';
+  } else {
+    aud.src = 'https://' + 'https://everyayah.com';
+  }
+  aud.play().catch(() => { if (onDone) setTimeout(onDone, 3000); });
 }
+
 
 function goTab(id) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('nav button').forEach(e => e.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); document.getElementById('n-' + id).classList.add('active'); window.scrollTo(0, 0); }
 function setOff(d) { off += d; localStorage.setItem('off', off); loadTimes(); }
@@ -171,14 +179,6 @@ function loadTimes() {
   document.getElementById('imsak-tbl').innerHTML = rows;
 }
 
-function toggleSalawat() {
-  const b = document.getElementById('s-btn');
-  if (sTmr) { clearInterval(sTmr); sTmr = null; b.innerText = "▶️ تشغيل المُذكّر"; return; }
-  playSnd('salawat');
-  sTmr = setInterval(() => playSnd('salawat'), document.getElementById('s-rng').value * 1000);
-  b.innerText = "⏹️ إيقاف المُذكّر";
-}
-
 function startImam() {
   const rMax = parseInt(document.getElementById('imam-sel').value);
   const svgPose = {
@@ -187,26 +187,37 @@ function startImam() {
     sujud: `<svg width="120" height="90" viewBox="0 0 130 100"><line x1="10" y1="88" x2="120" y2="88" stroke="#d4af37" stroke-width="3"/><circle cx="32" cy="78" r="8" fill="#0d5c46"/><path d="M40 76 Q65 50 85 68 L85 85 L105 85 M45 78 L42 86" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
     sit:   `<svg width="100" height="90" viewBox="0 0 110 100"><line x1="15" y1="88" x2="95" y2="88" stroke="#d4af37" stroke-width="3"/><circle cx="55" cy="28" r="9" fill="#0d5c46"/><path d="M55 38 L55 70 L75 84 L50 84 M55 48 L40 66 L55 66" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
   };
-  let st = [{ i:svgPose.stand, t:"إقامة الصلاة", x:"الله أكبر الله أكبر، قد قامت الصلاة...", s:"iqama" }];
+  let st = [{ i:svgPose.stand, t:"الأذان والإقامة وتكبيرة الإحرام", x:"الله أكبر.. استووا واعتدلوا للصلاة", s:"takbir", wait:4000 }];
   for (let r = 1; r <= rMax; r++) {
-    st.push({ i:svgPose.stand, t:"القيام (ركعة " + r + ")", x: r <= 2 ? "قراءة الفاتحة وسورة قصيرة بصوت الشيخ عبد الباسط" : "قراءة الفاتحة سراً", s: r <= 2 ? "fatiha" : "takbir" });
-    st.push({ i:svgPose.ruku, t:"الركوع الصحيح (استواء الظهر)", x:"الله أكبر.. سبحان ربي العظيم (3 مرات)", s:"takbir" });
-    st.push({ i:svgPose.stand, t:"الاعتدال من الركوع", x:"سمع الله لمن حمده، ربنا ولك الحمد", s:"takbir" });
-    st.push({ i:svgPose.sujud, t:"السجدة الأولى (على الأعضاء السبعة)", x:"الله أكبر.. سبحان ربي الأعلى (3 مرات)", s:"takbir" });
-    st.push({ i:svgPose.sit, t:"الجلوس بين السجدتين", x:"الله أكبر.. رب اغفر لي وارحمني", s:"takbir" });
-    st.push({ i:svgPose.sujud, t:"السجدة الثانية (على الأعضاء السبعة)", x:"الله أكبر.. سبحان ربي الأعلى (3 مرات)", s:"takbir" });
+    if (r <= 2) {
+      st.push({ i:svgPose.stand, t:"القيام - قراءة الفاتحة (ركعة " + r + ")", x:"يقرأ الإمام سورة الفاتحة كاملة.. استمع واقرأ", s:"fatiha", wait:0 });
+      st.push({ i:svgPose.stand, t:"القيام - سورة الإخلاص (ركعة " + r + ")", x:"قُلْ هُوَ اللَّهُ أَحَدٌ... (سورة قصيرة)", s:"ikhlas", wait:0 });
+    } else {
+      st.push({ i:svgPose.stand, t:"القيام - الفاتحة سراً (ركعة " + r + ")", x:"اقرأ سورة الفاتحة سراً في نفسك بهدوء", s:"takbir", wait:12000 });
+    }
+    st.push({ i:svgPose.ruku, t:"الركوع الصحيح (ركعة " + r + ")", x:"الله أكبر.. قل: سبحان ربي العظيم (3 مرات)", s:"takbir", wait:8000 });
+    st.push({ i:svgPose.stand, t:"الاعتدال من الركوع (ركعة " + r + ")", x:"سمع الله لمن حمده.. ربنا ولك الحمد", s:"takbir", wait:4000 });
+    st.push({ i:svgPose.sujud, t:"السجدة الأولى (ركعة " + r + ")", x:"الله أكبر.. قل: سبحان ربي الأعلى (3 مرات)", s:"takbir", wait:8000 });
+    st.push({ i:svgPose.sit, t:"الجلوس بين السجدتين (ركعة " + r + ")", x:"الله أكبر.. قل: رب اغفر لي وارحمني", s:"takbir", wait:5000 });
+    st.push({ i:svgPose.sujud, t:"السجدة الثانية (ركعة " + r + ")", x:"الله أكبر.. قل: سبحان ربي الأعلى (3 مرات)", s:"takbir", wait:8000 });
+    if (r === 2 && rMax > 2) st.push({ i:svgPose.sit, t:"التشهد الأوسط", x:"التحيات لله والصلوات والطيبات.. أشهد أن لا إله إلا الله وأن محمداً عبده ورسوله", s:"takbir", wait:12000 });
   }
-  st.push({ i:svgPose.sit, t:"التشهد والتسليم", x:"التحيات لله.. السلام عليكم ورحمة الله", s:"takbir" });
+  st.push({ i:svgPose.sit, t:"التشهد الأخير والصلاة الإبراهيمية", x:"التحيات لله.. اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم...", s:"takbir", wait:15000 });
+  st.push({ i:svgPose.sit, t:"التسليم وختام الصلاة", x:"السلام عليكم ورحمة الله (يميناً) .. السلام عليكم ورحمة الله (يساراً)", s:"takbir", wait:5000 });
   document.getElementById('imam-box').style.display = 'block';
   let ix = 0;
   const run = () => {
     if (ix >= st.length) { stopImam(); return; }
-    document.getElementById('imam-ico').innerHTML = st[ix].i;
-    document.getElementById('imam-t').innerText = st[ix].t;
-    document.getElementById('imam-txt').innerText = st[ix].x;
-    playSnd(st[ix].s);
-    ix++;
+    const cur = st[ix]; ix++;
+    document.getElementById('imam-ico').innerHTML = cur.i;
+    document.getElementById('imam-t').innerText = cur.t;
+    document.getElementById('imam-txt').innerText = cur.x;
+    if (cur.wait === 0) { playSnd(cur.s, () => { iTmr = setTimeout(run, 1000); }); }
+    else { playSnd(cur.s, null); iTmr = setTimeout(run, cur.wait); }
   };
+  run();
+}
+
   run();
   iTmr = setInterval(run, 7000);
 }
