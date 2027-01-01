@@ -73,7 +73,8 @@ nav button.active { color: #0d5c46; font-weight: bold; border-top: 3px solid #0d
     </select>
     <div style="margin-top:8px; font-size:12px;">ضبط الوقت: <button class="btn-gold" style="padding:3px 10px; border:none; border-radius:4px;" onclick="setOff(-1)">-1 د</button> <span id="off-lbl">0 د</span> <button class="btn-gold" style="padding:3px 10px; border:none; border-radius:4px;" onclick="setOff(1)">+1 د</button></div>
   </div>
-  <div class="card"><h2>⏰ مواقيت الصلاة اليوم</h2><div id="p-list"></div></div>
+   <div class="card"><h2>⏰ مواقيت الصلاة اليوم</h2><button class="btn btn-gold" id="adhan-btn" onclick="toggleAdhan()">🔔 تفعيل الأذان التلقائي (بدون نت)</button><div id="adhan-alert" style="display:none; background:#fef9e7; border:1px solid #d4af37; padding:10px; border-radius:8px; margin-top:8px; text-align:center;"><strong id="adhan-msg" style="color:#0d5c46;"></strong><button class="btn" style="background:#b91c1c;" onclick="stopAdhan()">⏹️ إيقاف صوت الأذان</button></div><div id="p-list" style="margin-top:8px;"></div></div>
+
   <div class="card"><h2>🔊 المُذكّر الصوتي (صلِّ على محمد ﷺ)</h2><label style="font-size:12px;">الفاصل: <b id="s-lbl">30 ثانية</b></label><input type="range" id="s-rng" min="30" max="300" step="30" value="30" oninput="document.getElementById('s-lbl').innerText=this.value+' ثانية'"><button class="btn btn-gold" id="s-btn" onclick="toggleSalawat()">▶️ تشغيل المُذكّر</button></div>
 </div>
 
@@ -143,16 +144,6 @@ const zekrList = [
   { file: 'zekr4.mp3', text: 'سُبْحَانَ رَبِّيَ الْأَعْلَى' }
 ];
 
-function playNextZekr() {
-  const item = zekrList[zekrIndex];
-  zekrIndex = (zekrIndex + 1) % zekrList.length;
-  const lbl = document.getElementById('s-lbl');
-  if (lbl) lbl.innerText = item.text;
-  aud.pause();
-  aud.currentTime = 0;
-  aud.src = item.file;
-  aud.play().catch(() => {});
-}
 
 function goTab(id) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('nav button').forEach(e => e.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); document.getElementById('n-' + id).classList.add('active'); window.scrollTo(0, 0); }
 function setOff(d) { off += d; localStorage.setItem('off', off); loadTimes(); }
@@ -188,14 +179,83 @@ function toggleSalawat() {
   b.innerText = "⏹️ إيقاف المُذكّر";
 }
 
-function startImam() {
-  const rMax = parseInt(document.getElementById('imam-sel').value);
-  const svgPose = {
-    stand: `<svg width="90" height="90" viewBox="0 0 100 100"><circle cx="50" cy="18" r="9" fill="#0d5c46"/><path d="M50 28 L50 62 M50 35 L38 48 L48 48 M50 35 L62 48 L52 48 M50 62 L44 92 M50 62 L56 92" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`,
-    ruku:  `<svg width="110" height="90" viewBox="0 0 120 100"><circle cx="28" cy="45" r="9" fill="#0d5c46"/><path d="M38 45 L75 45 L75 90 M45 45 L55 68 L73 68" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-    sujud: `<svg width="120" height="90" viewBox="0 0 130 100"><line x1="10" y1="88" x2="120" y2="88" stroke="#d4af37" stroke-width="3"/><circle cx="32" cy="78" r="8" fill="#0d5c46"/><path d="M40 76 Q65 50 85 68 L85 85 L105 85 M45 78 L42 86" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-    sit:   `<svg width="100" height="90" viewBox="0 0 110 100"><line x1="15" y1="88" x2="95" y2="88" stroke="#d4af37" stroke-width="3"/><circle cx="55" cy="28" r="9" fill="#0d5c46"/><path d="M55 38 L55 70 L75 84 L50 84 M55 48 L40 66 L55 66" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
-  };
+let adhanEnabled = false, lastAdhanKey = "", bgKeepTimer = null;
+
+function keepAppAliveInBackground() {
+  if (bgKeepTimer) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    gain.gain.value = 0.0001;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+  } catch (e) {}
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'صلاة وقرآن - الأذان والمُذكّر نشط',
+      artist: 'تطوير: إبراهيم أمين العساسي'
+    });
+  }
+  bgKeepTimer = true;
+}
+
+function toggleAdhan() {
+  const btn = document.getElementById('adhan-btn');
+  adhanEnabled = !adhanEnabled;
+  if (adhanEnabled) {
+    keepAppAliveInBackground();
+    btn.innerText = "🔊 الأذان التلقائي مُفعّل (اضغط للإيقاف)";
+    btn.style.background = "#0d5c46";
+    btn.style.color = "#fff";
+  } else {
+    stopAdhan();
+    btn.innerText = "🔔 تفعيل الأذان التلقائي (بدون نت)";
+    btn.style.background = "#d4af37";
+    btn.style.color = "#000";
+  }
+}
+
+function triggerAdhan(prayerName) {
+  document.getElementById('adhan-msg').innerText = "🕌 حان الآن موعد أذان " + prayerName;
+  document.getElementById('adhan-alert').style.display = 'block';
+  aud.pause();
+  aud.currentTime = 0;
+  aud.src = 'adhan.mp3';
+  aud.play().catch(() => {});
+}
+
+function stopAdhan() {
+  aud.pause();
+  aud.currentTime = 0;
+  document.getElementById('adhan-alert').style.display = 'none';
+}
+
+function playNextZekr() {
+  const item = zekrList[zekrIndex];
+  zekrIndex = (zekrIndex + 1) % zekrList.length;
+  const lbl = document.getElementById('s-lbl');
+  if (lbl) lbl.innerText = item.text;
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: item.text, artist: 'صلاة وقرآن' });
+  }
+  aud.pause();
+  aud.currentTime = 0;
+  aud.src = item.file;
+  aud.play().catch(() => {});
+}
+
+function toggleSalawat() {
+  const b = document.getElementById('s-btn');
+  if (sTmr) { clearInterval(sTmr); sTmr = null; aud.pause(); b.innerText = "▶️ تشغيل المُذكّر"; return; }
+  keepAppAliveInBackground();
+  zekrIndex = 0;
+  playNextZekr();
+  sTmr = setInterval(playNextZekr, document.getElementById('s-rng').value * 1000);
+  b.innerText = "⏹️ إيقاف المُذكّر";
+}
+
   let st = [
     { i:svgPose.stand, t:"الإِقَامَةُ وَتَكْبِيرَةُ الإِحْرَامِ", x:"اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ، قَدْ قَامَتِ الصَّلَاةُ.. (ارْفَعْ يَدَيْكَ وَقُلْ: اللَّهُ أَكْبَرُ)", wait:6000 }
   ];
@@ -231,44 +291,6 @@ function startImam() {
 }
 
 
-function startImam() {
-  const rMax = parseInt(document.getElementById('imam-sel').value);
-  const svgPose = {
-    stand: `<svg width="90" height="90" viewBox="0 0 100 100"><circle cx="50" cy="18" r="9" fill="#0d5c46"/><path d="M50 28 L50 62 M50 35 L38 48 L48 48 M50 35 L62 48 L52 48 M50 62 L44 92 M50 62 L56 92" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`,
-    ruku:  `<svg width="110" height="90" viewBox="0 0 120 100"><circle cx="28" cy="45" r="9" fill="#0d5c46"/><path d="M38 45 L75 45 L75 90 M45 45 L55 68 L73 68" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-    sujud: `<svg width="120" height="90" viewBox="0 0 130 100"><line x1="10" y1="88" x2="120" y2="88" stroke="#d4af37" stroke-width="3"/><circle cx="32" cy="78" r="8" fill="#0d5c46"/><path d="M40 76 Q65 50 85 68 L85 85 L105 85 M45 78 L42 86" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-    sit:   `<svg width="100" height="90" viewBox="0 0 110 100"><line x1="15" y1="88" x2="95" y2="88" stroke="#d4af37" stroke-width="3"/><circle cx="55" cy="28" r="9" fill="#0d5c46"/><path d="M55 38 L55 70 L75 84 L50 84 M55 48 L40 66 L55 66" stroke="#0d5c46" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
-  };
-  let st = [{ i:svgPose.stand, t:"الأذان والإقامة وتكبيرة الإحرام", x:"الله أكبر.. استووا واعتدلوا للصلاة", s:"takbir", wait:4000 }];
-  for (let r = 1; r <= rMax; r++) {
-    if (r <= 2) {
-      st.push({ i:svgPose.stand, t:"القيام - قراءة الفاتحة (ركعة " + r + ")", x:"يقرأ الإمام سورة الفاتحة كاملة.. استمع واقرأ", s:"fatiha", wait:0 });
-      st.push({ i:svgPose.stand, t:"القيام - سورة الإخلاص (ركعة " + r + ")", x:"قُلْ هُوَ اللَّهُ أَحَدٌ... (سورة قصيرة)", s:"ikhlas", wait:0 });
-    } else {
-      st.push({ i:svgPose.stand, t:"القيام - الفاتحة سراً (ركعة " + r + ")", x:"اقرأ سورة الفاتحة سراً في نفسك بهدوء", s:"takbir", wait:12000 });
-    }
-    st.push({ i:svgPose.ruku, t:"الركوع الصحيح (ركعة " + r + ")", x:"الله أكبر.. قل: سبحان ربي العظيم (3 مرات)", s:"takbir", wait:8000 });
-    st.push({ i:svgPose.stand, t:"الاعتدال من الركوع (ركعة " + r + ")", x:"سمع الله لمن حمده.. ربنا ولك الحمد", s:"takbir", wait:4000 });
-    st.push({ i:svgPose.sujud, t:"السجدة الأولى (ركعة " + r + ")", x:"الله أكبر.. قل: سبحان ربي الأعلى (3 مرات)", s:"takbir", wait:8000 });
-    st.push({ i:svgPose.sit, t:"الجلوس بين السجدتين (ركعة " + r + ")", x:"الله أكبر.. قل: رب اغفر لي وارحمني", s:"takbir", wait:5000 });
-    st.push({ i:svgPose.sujud, t:"السجدة الثانية (ركعة " + r + ")", x:"الله أكبر.. قل: سبحان ربي الأعلى (3 مرات)", s:"takbir", wait:8000 });
-    if (r === 2 && rMax > 2) st.push({ i:svgPose.sit, t:"التشهد الأوسط", x:"التحيات لله والصلوات والطيبات.. أشهد أن لا إله إلا الله وأن محمداً عبده ورسوله", s:"takbir", wait:12000 });
-  }
-  st.push({ i:svgPose.sit, t:"التشهد الأخير والصلاة الإبراهيمية", x:"التحيات لله.. اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم...", s:"takbir", wait:15000 });
-  st.push({ i:svgPose.sit, t:"التسليم وختام الصلاة", x:"السلام عليكم ورحمة الله (يميناً) .. السلام عليكم ورحمة الله (يساراً)", s:"takbir", wait:5000 });
-  document.getElementById('imam-box').style.display = 'block';
-  let ix = 0;
-  const run = () => {
-    if (ix >= st.length) { stopImam(); return; }
-    const cur = st[ix]; ix++;
-    document.getElementById('imam-ico').innerHTML = cur.i;
-    document.getElementById('imam-t').innerText = cur.t;
-    document.getElementById('imam-txt').innerText = cur.x;
-    if (cur.wait === 0) { playSnd(cur.s, () => { iTmr = setTimeout(run, 1000); }); }
-    else { playSnd(cur.s, null); iTmr = setTimeout(run, cur.wait); }
-  };
-  run();
-}
 function stopImam() { clearInterval(iTmr); clearTimeout(iTmr); aud.pause(); document.getElementById('imam-box').style.display = 'none'; }
 
 const surahs = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
@@ -277,7 +299,20 @@ document.getElementById('s-list').innerHTML = surahs.map((n,i)=>`<div class="row
 function playQ(n) { curS=n; const a=document.getElementById('q-aud'); a.src='https://'+document.getElementById('reciter').value+String(n).padStart(3,'0')+'.mp3'; a.play(); }
 async function readQ(n) { const b=document.getElementById('q-read'); b.style.display='block'; b.innerText='جاري التحميل...'; const r=await fetch('https://'+'api.alquran.cloud/v1/surah/'+n); const d=await r.json(); b.innerText=d.data.ayahs.map(x=>x.text+' ﴿'+x.numberInSurah+'﴾').join(' '); }
 
-setInterval(()=>{ const now=new Date(),ord=[{k:"Fajr",n:"الفجر"},{k:"Dhuhr",n:"الظهر"},{k:"Asr",n:"العصر"},{k:"Maghrib",n:"المغرب"},{k:"Isha",n:"العشاء"}]; let tgt=null,nm="الفجر"; for(let p of ord){const[h,m]=pData[p.k].split(':'),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0);if(d>now){tgt=d;nm=p.n;break;}} if(!tgt){const[h,m]=pData.Fajr.split(':');tgt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,h,m,0);} const df=Math.floor((tgt-now)/1000); document.getElementById('next-p').innerText='الصلاة القادمة: '+nm; document.getElementById('timer').innerText=String(Math.floor(df/3600)).padStart(2,'0')+':'+String(Math.floor((df%3600)/60)).padStart(2,'0')+':'+String(df%60).padStart(2,'0'); },1000);
+setInterval(()=>{
+  const now=new Date(), curHHMM=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const ord=[{k:"Fajr",n:"الفجر"},{k:"Dhuhr",n:"الظهر"},{k:"Asr",n:"العصر"},{k:"Maghrib",n:"المغرب"},{k:"Isha",n:"العشاء"}];
+  let tgt=null,nm="الفجر";
+  for(let p of ord){
+    if(adhanEnabled && pData[p.k]===curHHMM && lastAdhanKey!==(p.k+curHHMM)){ lastAdhanKey=p.k+curHHMM; triggerAdhan(p.n); }
+    const[h,m]=pData[p.k].split(':'),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0);
+    if(d>now && !tgt){tgt=d;nm=p.n;}
+  }
+  if(!tgt){const[h,m]=pData.Fajr.split(':');tgt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,h,m,0);}
+  const df=Math.floor((tgt-now)/1000);
+  document.getElementById('next-p').innerText='الصلاة القادمة: '+nm;
+  document.getElementById('timer').innerText=String(Math.floor(df/3600)).padStart(2,'0')+':'+String(Math.floor((df%3600)/60)).padStart(2,'0')+':'+String(df%60).padStart(2,'0');
+},1000);
 loadTimes();
 </script>
 </body>
