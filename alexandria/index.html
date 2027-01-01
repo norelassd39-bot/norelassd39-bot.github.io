@@ -612,6 +612,24 @@
             }
         }
         window.addEventListener('DOMContentLoaded', startSmartListener);
+        window.addEventListener('DOMContentLoaded', () => {
+            const subBar = document.querySelector('.subcategories-bar');
+            if (!subBar) return;
+            subBar.style.touchAction = 'pan-x';
+            subBar.style.cursor = 'grab';
+            subBar.addEventListener('wheel', (e) => {
+                if (e.deltaY !== 0) { e.preventDefault(); subBar.scrollLeft += e.deltaY; }
+            }, { passive: false });
+            let isDown = false, startX, scrollLeft;
+            subBar.addEventListener('mousedown', (e) => { isDown = true; subBar.style.cursor = 'grabbing'; startX = e.pageX - subBar.offsetLeft; scrollLeft = subBar.scrollLeft; });
+            subBar.addEventListener('mouseleave', () => { isDown = false; subBar.style.cursor = 'grab'; });
+            subBar.addEventListener('mouseup', () => { isDown = false; subBar.style.cursor = 'grab'; });
+            subBar.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                subBar.scrollLeft = scrollLeft - ((e.pageX - subBar.offsetLeft) - startX) * 1.5;
+            });
+        });
 
 
     </script>
