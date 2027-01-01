@@ -52,14 +52,24 @@ th { background: var(--main); color: #fff; }
   <div class="hero-timer">
     <div class="next-name" id="next-prayer-name">الصلاة القادمة: جاري الحساب...</div>
     <div class="countdown" id="countdown-timer">00:00:00</div>
-    <select id="city-select" onchange="changeCity()">
-      <option value="31.3543,27.2373">مرسى مطروح، مصر</option>
-      <option value="30.0444,31.2357">القاهرة، مصر</option>
-      <option value="31.2001,29.9187">الإسكندرية، مصر</option>
-      <option value="21.4225,39.8262">مكة المكرمة، السعودية</option>
-      <option value="24.4672,39.6112">المدينة المنورة، السعودية</option>
+     <select id="city-select" onchange="changeCity()">
+      <option value="matrouh">مرسى مطروح، مصر</option>
+      <option value="cairo">القاهرة، مصر</option>
+      <option value="alex">الإسكندرية، مصر</option>
+      <option value="ismailia">الإسماعيلية، مصر</option>
+      <option value="giza">الجيزة، مصر</option>
+      <option value="mansoura">المنصورة، مصر</option>
+      <option value="aswan">أسوان، مصر</option>
+      <option value="makkah">مكة المكرمة، السعودية</option>
+      <option value="madinah">المدينة المنورة، السعودية</option>
     </select>
-  </div>
+    <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:8px; font-size:12px;">
+      <span>ضبط الوقت اليدوي:</span>
+      <button class="btn-gold" style="border:none; border-radius:6px; padding:4px 10px; cursor:pointer;" onclick="adjustTimeOffset(-1)">-1 د</button>
+      <strong id="time-offset-label" style="color:var(--gold); min-width:50px;">0 دقيقة</strong>
+      <button class="btn-gold" style="border:none; border-radius:6px; padding:4px 10px; cursor:pointer;" onclick="adjustTimeOffset(1)">+1 د</button>
+    </div>
+
   <div class="card">
     <h2>⏰ مواقيت الصلاة اليوم</h2>
     <div id="prayer-times-list">جاري تحميل المواقيت...</div>
@@ -176,20 +186,42 @@ function openTab(tabId, btn) {
   document.getElementById('tab-' + tabId).classList.add('active');
   btn.classList.add('active');
 }
+let timeOffsetMinutes = parseInt(localStorage.getItem('salat_offset') || '0');
+function adjustTimeOffset(delta) {
+  timeOffsetMinutes += delta;
+  localStorage.setItem('salat_offset', timeOffsetMinutes);
+  fetchPrayerTimes();
+}
+function addMins(timeStr, mins) {
+  let [h, m] = timeStr.split(':').map(Number);
+  let total = (h * 60 + m + mins + 1440) % 1440;
+  return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+}
 function fetchPrayerTimes() {
-  const cityKey = document.getElementById('city-select').value;
+  const savedCity = localStorage.getItem('salat_city');
+  const sel = document.getElementById('city-select');
+  if (savedCity && !sel.dataset.init) { sel.value = savedCity; sel.dataset.init = "1"; }
+  localStorage.setItem('salat_city', sel.value);
+  document.getElementById('time-offset-label').innerText = (timeOffsetMinutes > 0 ? '+' : '') + timeOffsetMinutes + ' د';
   const offlineDB = {
-    "31.3543,27.2373": { Fajr:"05:28", Sunrise:"06:58", Dhuhr:"12:14", Asr:"15:08", Maghrib:"17:30", Isha:"18:52" },
-    "30.0444,31.2357": { Fajr:"05:14", Sunrise:"06:43", Dhuhr:"12:00", Asr:"14:55", Maghrib:"17:17", Isha:"18:38" },
-    "31.2001,29.9187": { Fajr:"05:19", Sunrise:"06:49", Dhuhr:"12:04", Asr:"14:58", Maghrib:"17:20", Isha:"18:42" },
-    "21.4225,39.8262": { Fajr:"05:36", Sunrise:"06:56", Dhuhr:"12:25", Asr:"15:30", Maghrib:"17:54", Isha:"19:24" },
-    "24.4672,39.6112": { Fajr:"05:38", Sunrise:"07:01", Dhuhr:"12:26", Asr:"15:27", Maghrib:"17:51", Isha:"19:21" }
+    matrouh:  { Fajr:"05:28", Sunrise:"06:58", Dhuhr:"12:14", Asr:"15:08", Maghrib:"17:30", Isha:"18:52" },
+    cairo:    { Fajr:"05:14", Sunrise:"06:43", Dhuhr:"12:00", Asr:"14:55", Maghrib:"17:17", Isha:"18:38" },
+    alex:     { Fajr:"05:19", Sunrise:"06:49", Dhuhr:"12:04", Asr:"14:58", Maghrib:"17:20", Isha:"18:42" },
+    ismailia: { Fajr:"05:10", Sunrise:"06:39", Dhuhr:"11:56", Asr:"14:50", Maghrib:"17:12", Isha:"18:34" },
+    giza:     { Fajr:"05:15", Sunrise:"06:44", Dhuhr:"12:01", Asr:"14:56", Maghrib:"17:18", Isha:"18:39" },
+    mansoura: { Fajr:"05:13", Sunrise:"06:43", Dhuhr:"11:59", Asr:"14:53", Maghrib:"17:15", Isha:"18:37" },
+    aswan:    { Fajr:"05:06", Sunrise:"06:28", Dhuhr:"11:53", Asr:"14:56", Maghrib:"17:19", Isha:"18:36" },
+    makkah:   { Fajr:"05:36", Sunrise:"06:56", Dhuhr:"12:25", Asr:"15:30", Maghrib:"17:54", Isha:"19:24" },
+    madinah:  { Fajr:"05:38", Sunrise:"07:01", Dhuhr:"12:26", Asr:"15:27", Maghrib:"17:51", Isha:"19:21" }
   };
-  prayerTimesData = offlineDB[cityKey] || offlineDB["31.3543,27.2373"];
+  const base = offlineDB[sel.value] || offlineDB.matrouh;
+  prayerTimesData = {};
+  for (let k in base) prayerTimesData[k] = addMins(base[k], timeOffsetMinutes);
   document.getElementById('header-date').innerText = new Date().toLocaleDateString('ar-EG-u-ca-islamic', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   renderPrayerTimes();
   startCountdown();
 }
+
 function changeCity() { fetchPrayerTimes(); }
 
 function renderPrayerTimes() {
