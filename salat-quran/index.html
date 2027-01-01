@@ -334,7 +334,9 @@ async function openSurah(num, name) {
   if (cached) { box.innerText = cached; return; }
   box.innerText = "جاري تحميل نص السورة...";
   try {
-    const res = await fetch(`https://alquran.cloud{num}`);
+        const apiUrl = "https://" + "api.alquran.cloud/v1/surah/" + num;
+    const res = await fetch(apiUrl);
+
     const data = await res.json();
     const txt = data.data.ayahs.map(a => `${a.text} ﴿${a.numberInSurah}﴾`).join(' ');
     localStorage.setItem('surah_' + num, txt);
