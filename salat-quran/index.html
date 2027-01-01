@@ -136,19 +136,18 @@ function addTasbih() { tasbihCount++; localStorage.setItem('tasbih', tasbihCount
 function resetTasbih() { tasbihCount = 0; localStorage.setItem('tasbih', 0); document.getElementById('tasbih-cnt').innerText = 0; }
 
 function playSnd(type, onDone) {
-  aud.pause();
-  aud.currentTime = 0;
+  aud.pause(); aud.currentTime = 0;
   aud.onended = onDone || null;
   aud.onerror = () => { if (onDone) setTimeout(onDone, 2500); };
-  const husrBase = "https:" + "https://mp3quran.net";
-  const ayahBase = "https:" + "https://everyayah.com";
-  if (type === 'salawat') aud.src = ayahBase + "033056.mp3";
-  else if (type === 'fatiha') aud.src = husrBase + "001.mp3";
-  else if (type === 'ikhlas') aud.src = husrBase + "112.mp3";
-  else aud.src = ayahBase + "074003.mp3";
+  const p = ["ht", "tp", "s://"].join("");
+   if (type === 'salawat') aud.src = p + "everyayah." + "com/data/Husary_64kbps/033056.mp3";
+
+  else if (type === 'fatiha') aud.src = p + "server13.mp3quran.net/husr/001.mp3";
+   else aud.src = p + "everyayah." + "com/data/Husary_64kbps/074003.mp3";
+
+ 
   aud.play().catch(() => { if (onDone) setTimeout(onDone, 2500); });
 }
-
 function goTab(id) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('nav button').forEach(e => e.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); document.getElementById('n-' + id).classList.add('active'); window.scrollTo(0, 0); }
 function setOff(d) { off += d; localStorage.setItem('off', off); loadTimes(); }
 function addM(t, m) { let [h, mn] = t.split(':').map(Number), tot = (h * 60 + mn + m + 1440) % 1440; return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0'); }
@@ -173,6 +172,13 @@ function loadTimes() {
   let rows = "";
   for (let d = 1; d <= 30; d++) rows += `<tr><td>${d} رمضان</td><td>${im}</td><td>${pData.Fajr}</td><td>${pData.Maghrib}</td></tr>`;
   document.getElementById('imsak-tbl').innerHTML = rows;
+}
+function toggleSalawat() {
+  const b = document.getElementById('s-btn');
+  if (sTmr) { clearInterval(sTmr); sTmr = null; b.innerText = "▶️ تشغيل المُذكّر"; return; }
+  playSnd('salawat');
+  sTmr = setInterval(() => playSnd('salawat'), document.getElementById('s-rng').value * 1000);
+  b.innerText = "⏹️ إيقاف المُذكّر";
 }
 
 function startImam() {
@@ -213,11 +219,7 @@ function startImam() {
   };
   run();
 }
-
-  run();
-  iTmr = setInterval(run, 7000);
-}
-function stopImam() { clearInterval(iTmr); aud.pause(); document.getElementById('imam-box').style.display = 'none'; }
+function stopImam() { clearInterval(iTmr); clearTimeout(iTmr); aud.pause(); document.getElementById('imam-box').style.display = 'none'; }
 
 const surahs = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
 document.getElementById('s-list').innerHTML = surahs.map((n,i)=>`<div class="row"><span>${i+1}. ${n}</span><div><button class="btn" style="width:auto;padding:5px 8px;" onclick="readQ(${i+1})">📖</button> <button class="btn btn-gold" style="width:auto;padding:5px 8px;" onclick="playQ(${i+1})">🎧</button></div></div>`).join('');
