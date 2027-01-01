@@ -51,10 +51,11 @@
         .c-trans { background: #4f6916; grid-column: 2; } .c-market { background: #262626; grid-column: 3; }
                       .c-trans { background: #4f6916; grid-column: span 2; } .c-market { background: #262626; grid-column: span 2; }
         
+        .subcategories-bar { display: none; width: 100%; max-width: 100%; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding: 8px 6px; margin-bottom: 12px; background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; scrollbar-width: none; }
 
         .subcategories-bar.visible { display: flex; }
-        .subcategories-bar::-webkit-scrollbar { display: none; }
-        .subcat-btn { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text-dark); padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+                .subcat-btn { flex-shrink: 0; background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text-dark); padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        
         .subcat-btn.active { background: #0284c7; color: white; border-color: #0284c7; }
         .profit-ad-box { display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 10px; margin-bottom: 12px; text-align: center; position: relative; }
         .profit-ad-box.show { display: block; }
